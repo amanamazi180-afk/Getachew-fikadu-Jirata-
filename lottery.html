@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Car Lottery Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="claude:search" content="A Telegram-style mini app for a car raffle. Shows a prize car, countdown timer, tickets sold progress bar, ticket quantity stepper, quick pick and a lucky number picker. Dark theme with gold accents, similar to a lottery or raffle app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0d12;--card:#14171f;--line:#2a2d38;--gold:#f6b81a;--gold2:#e08a00;--text:#f4f1ea;--mut:#9aa0ad;--green:#3ddc84;--red:#ff6b5e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#0b0d12}}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;max-width:480px;margin-inline:auto;padding:0 16px 40px}
+.hero{height:210px;border-radius:0 0 28px 28px;margin:0 -16px;background:linear-gradient(180deg,#5b7fa8 0%,#8c9db0 55%,#2a2d33 100%);position:relative;overflow:hidden}
+.hero svg{position:absolute;left:0;bottom:0;width:100%}
+.rating{position:absolute;right:16px;bottom:14px;background:#000a;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--gold)}
+.notice{margin-top:16px;border:1px solid #6b5a14;background:#201a08;color:#f3e3a6;border-radius:14px;padding:14px 16px;display:none}
+.notice.show{display:block}
+h1{font-size:34px;line-height:1.05;margin:22px 0 4px;letter-spacing:-.5px}
+.tag{color:var(--green);font-weight:700;font-size:20px}
+.timer{margin-top:18px;background:#0f2a1f;border:1px solid #1f5a40;border-radius:18px;padding:16px}
+.timer small{color:var(--mut)}
+.t{display:flex;gap:8px;align-items:center;margin-top:10px}
+.t div{flex:1;background:#0a1712;border:1px solid #1f5a40;border-radius:12px;text-align:center;padding:10px 0}
+.t b{display:block;font-size:30px;color:var(--gold);font-variant-numeric:tabular-nums}
+.t span{font-size:11px;color:var(--mut)}
+.card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.bar{height:8px;background:#222632;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0;transition:width .6s}
+.price{font-size:26px;font-weight:800;color:var(--gold)}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:46px;height:46px;border-radius:12px;border:0;background:#262a35;color:var(--text);font-size:22px}
+.step button.p{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+.step b{font-size:26px;min-width:20px;text-align:center}
+.lucky{margin-top:16px;width:100%;border:2px solid #7a6417;background:#2b2411;color:var(--gold);border-radius:16px;padding:16px;font-size:18px;font-weight:700;display:flex;gap:12px;align-items:center;justify-content:center}
+.lucky em{font-style:normal;background:#000;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.two{display:flex;gap:12px;margin-top:14px}
+.two button,.buy{flex:1;border:0;border-radius:16px;padding:18px;font-size:17px;font-weight:700}
+.q{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+.s{background:#262a35;color:var(--text)}
+.buy{width:100%;margin-top:14px;background:var(--green);color:#04210f}
+button:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:#2b2411;border:1px solid #7a6417;color:var(--gold);border-radius:10px;padding:6px 10px;font-weight:700;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.grid button{padding:12px 0;border-radius:10px;border:1px solid var(--line);background:#1b1f29;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.grid button.sel{background:var(--gold);color:#000;border-color:var(--gold)}
+.grid button.sold{opacity:.25;text-decoration:line-through}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.pager button{background:#262a35;color:var(--text);border:0;border-radius:10px;padding:10px 16px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:#000;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90%}
+.toast.show{opacity:1}
+.hide{display:none}
+.wal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.wal small{color:var(--mut)}.wal b{display:block;font-size:20px;color:var(--gold)}
+.wal button{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+#dep select,#dep input{width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#1b1f29;color:var(--text);font-size:16px}
+.acct{margin-top:10px;color:var(--gold);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+button:active{transform:scale(.96);filter:brightness(1.2)}
+</style>
+</head>
+<body>
+<div class="notice" id="closed">This lottery is currently closed for purchases.</div>
+
+<div class="wal"><div><small>Balance</small><b><span id="bal">0</span> Birr</b></div><button id="depBtn">Deposit</button></div>
+<div class="card hide" id="dep"><b>Deposit</b><select id="method" aria-label="Payment method"></select><div class="acct" id="acct"></div><input id="amt" type="number" inputmode="numeric" placeholder="Amount in Birr"><input id="ref" placeholder="Transaction reference"><button class="buy" id="depSend">Send deposit</button></div>
+<div class="hero" style="margin-top:12px;border-radius:28px">
+<svg viewBox="0 0 400 120" aria-hidden="true"><path d="M20 110 C40 70 100 50 170 48 C230 30 290 40 330 70 C370 76 385 92 385 110 Z" fill="#b9bcc2"/><circle cx="110" cy="110" r="26" fill="#1a1c22"/><circle cx="310" cy="110" r="26" fill="#1a1c22"/><circle cx="110" cy="110" r="12" fill="#888"/><circle cx="310" cy="110" r="12" fill="#888"/></svg>
+<div class="rating">★★★★★ 5.0</div>
+</div>
+
+<h1>BYD SEALION 06</h1>
+<div class="tag">HYBRID</div>
+
+<div class="timer"><small>Time remaining</small>
+<div class="t"><div><b id="d">00</b><span>days</span></div><div><b id="h">00</b><span>hrs</span></div><div><b id="m">00</b><span>min</span></div><div><b id="s">00</b><span>sec</span></div></div></div>
+
+<div class="card">
+<div class="row"><span style="color:var(--mut)"><span id="sold">0</span> sold</span><b style="color:var(--gold)" id="pct">0% filled</b></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="row" style="margin-top:18px"><div><small style="color:var(--mut)">Ticket price</small><div class="price"><span id="price">3,500</span> Birr</div></div>
+<div class="step"><button id="minus" aria-label="Fewer tickets">−</button><b id="qty">1</b><button class="p" id="plus" aria-label="More tickets">+</button></div></div>
+
+<button class="lucky" id="luckyBtn"><em id="cnt">1</em>Choose your lucky numbers</button>
+<div class="chips" id="chips"></div>
+<div class="two"><button class="q" id="quick">Quick pick</button><button class="s" id="sel">Select</button></div>
+
+<div id="picker" class="hide">
+<div class="grid" id="grid"></div>
+<div class="pager"><button id="prev">Prev</button><span id="range" style="color:var(--mut)"></span><button id="next">Next</button></div>
+</div>
+
+<button class="buy" id="buy">Buy tickets · <span id="total">3,500</span> Birr</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- Config: replace with data from your Worker API ----
+var CFG={price:3500,total:5000,sold:3600,closeAt:Date.now()+3*864e5+5*36e5,open:true};
+var SOLD=new Set();for(var i=0;i<CFG.sold;i++){SOLD.add(((i*7919)%CFG.total)+1)}
+var API="https://ambesa-bingo.belssedamanamanuelyismaw.workers.dev"; // set to your Worker URL, e.g. https://lottery-bot.yourname.workers.dev
+var qty=1,picked=[],page=0,PER=25;
+var $=function(i){return document.getElementById(i)};
+var fmt=function(n){return n.toLocaleString("en-US")};
+var tg=null;try{tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand()}}catch(e){}
+
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},1800)}
+function pad(n){return String(n).padStart(2,"0")}
+function tick(){var ms=Math.max(0,CFG.closeAt-Date.now()),s=Math.floor(ms/1000);
+$("d").textContent=pad(Math.floor(s/86400));$("h").textContent=pad(Math.floor(s%86400/3600));$("m").textContent=pad(Math.floor(s%3600/60));$("s").textContent=pad(s%60);
+if(ms===0&&CFG.open){CFG.open=false;render()}}
+function render(){
+var p=Math.round(CFG.sold/CFG.total*100);
+$("sold").textContent=fmt(CFG.sold);$("pct").textContent=p+"% filled";$("fill").style.width=p+"%";
+$("qty").textContent=qty;$("cnt").textContent=qty;$("total").textContent=fmt(qty*CFG.price);
+$("closed").classList.toggle("show",!CFG.open);
+["buy","quick","sel","plus","minus","luckyBtn"].forEach(function(id){$(id).disabled=!CFG.open});
+$("chips").innerHTML=picked.map(function(n){return '<span class="chip">#'+n+'</span>'}).join("");
+$("buy").textContent="Buy "+qty+(qty>1?" tickets":" ticket")+" · "+fmt(qty*CFG.price)+" Birr";
+}
+function free(){var n;do{n=1+Math.floor(Math.random()*CFG.total)}while(SOLD.has(n)||picked.indexOf(n)>-1);return n}
+$("plus").onclick=function(){if(qty<20){qty++;render()}};
+$("minus").onclick=function(){if(qty>1){qty--;picked=picked.slice(0,qty);render();drawGrid()}};
+$("quick").onclick=function(){picked=[];while(picked.length<qty)picked.push(free());render();drawGrid()};
+function togglePicker(){$("picker").classList.toggle("hide");drawGrid()}
+$("sel").onclick=togglePicker;$("luckyBtn").onclick=togglePicker;
+function drawGrid(){var g=$("grid"),start=page*PER+1;g.innerHTML="";
+for(var n=start;n<start+PER&&n<=CFG.total;n++){(function(n){var b=document.createElement("button");b.textContent=n;
+var sold=SOLD.has(n),sel=picked.indexOf(n)>-1;b.className=sold?"sold":sel?"sel":"";b.disabled=sold||!CFG.open;
+b.onclick=function(){var i=picked.indexOf(n);if(i>-1)picked.splice(i,1);else{if(picked.length>=qty){toast("You picked "+qty+" already. Add a ticket to pick more.");return}picked.push(n)}render();drawGrid()};g.appendChild(b)})(n)}
+$("range").textContent=start+"–"+Math.min(start+PER-1,CFG.total)}
+$("prev").onclick=function(){if(page>0){page--;drawGrid()}};
+$("next").onclick=function(){if((page+1)*PER<CFG.total){page++;drawGrid()}};
+$("buy").onclick=function(){
+if(picked.length<qty){while(picked.length<qty)picked.push(free())}
+if(!API){toast("Demo: "+picked.map(function(n){return"#"+n}).join(", "));return}
+$("buy").disabled=true;
+call("/api/buy",{numbers:picked}).then(function(j){
+if(j.error){toast(j.error);load();return}
+toast("Tickets bought: "+j.numbers.map(function(n){return"#"+n}).join(", "));load()
+}).catch(function(){toast("Network error. Try again.");$("buy").disabled=false});
+};
+function load(){if(!API){render();return}
+call("/api/state").then(function(j){
+if(j.error){toast(j.error);return}
+CFG.price=j.price;CFG.total=j.total;CFG.sold=j.taken.length;CFG.closeAt=j.close_at*1000;CFG.open=j.open;
+SOLD=new Set(j.taken);BAL=j.balance;ACC=j.accounts;$("bal").textContent=fmt(BAL);fillAcc();picked=[];$("price").textContent=fmt(j.price);render();drawGrid()})}
+var BAL=0,ACC=[];
+function call(p,b){return fetch(API+p,{method:b?"POST":"GET",headers:{"content-type":"application/json","x-init-data":tg?tg.initData:""},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json()})}
+function fillAcc(){var s=$("method"),v=s.value;s.innerHTML="";ACC.forEach(function(a){var o=document.createElement("option");o.value=a.method;o.textContent=a.method;s.appendChild(o)});if(v)s.value=v;showAcc()}
+function showAcc(){var a=ACC.filter(function(x){return x.method===$("method").value})[0];$("acct").textContent=a?a.number+" · "+a.holder:""}
+$("method").onchange=showAcc;
+$("depBtn").onclick=function(){$("dep").classList.toggle("hide")};
+$("depSend").onclick=function(){var amt=parseInt($("amt").value,10),ref=$("ref").value.trim();
+if(!API){toast("Demo mode");return}
+if(!amt||amt<100){toast("Minimum deposit is 100 Birr");return}
+if(ref.length<4){toast("Enter the transaction reference");return}
+call("/api/deposit",{amount:amt,method:$("method").value,ref:ref}).then(function(j){
+if(j.error){toast(j.error);return}
+toast("Deposit sent. We will confirm it soon.");$("dep").classList.add("hide");$("ref").value="";$("amt").value=""})};
+load();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
