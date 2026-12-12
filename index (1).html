@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<title>አማን BINGO</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@800;900&display=swap" media="print" onload="this.media='all'">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0a1224;--cd:#111c36;--ln:#26365e;--or:#f5b73b;--gr:#22c55e;--rd:#ef4444;--tx:#e8eefc;--mu:#93a3c7;--dk:#04150c;--tk:#dc2626;--cl:#7c3aed}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden;touch-action:manipulation}
+.s{display:none;position:fixed;top:0;left:0;right:0;bottom:0;flex-direction:column;gap:10px;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 96px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* GAME SCREEN: bigger - less padding so the board, ball and cards use more of the phone screen */
+#game{padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 8px);gap:6px}
+.s.on{display:flex}
+.logo{font-family:'Noto Sans Ethiopic','Abyssinica SIL',sans-serif;font-size:14vw;font-weight:900;line-height:1.05;background:linear-gradient(90deg,#fde08a,#f5b73b,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;text-align:center}
+.logo i{font-family:system-ui,-apple-system,sans-serif;font-style:normal;background:linear-gradient(90deg,#7dd3fc,#3b82f6,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.bar{width:60vw;height:8px;border-radius:8px;background:#1a2a4d;overflow:hidden;margin:14px auto 0}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#f5b73b,#22c55e);animation:ld 1.3s ease-in-out forwards}
+@keyframes ld{to{width:100%}}
+.gb{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:14px;padding:11px 14px;font-weight:700;font-size:15px}
+.red{background:var(--rd);border-color:var(--rd);color:#fff}
+.gb.act{background:var(--gr);border-color:var(--gr);color:var(--dk)}
+.row{display:flex;gap:8px;align-items:stretch}
+.pill{flex:1;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:6px 4px;text-align:center}
+.pill small{display:block;font-size:10px;color:var(--mu);font-weight:700}.pill b{font-size:19px}.t b{color:var(--or);font-size:24px}
+/* LOBBY top row: ተመለስ | ደራሽ (GOLDEN board, in the middle) | አድስ */
+.toprow{flex:none;align-items:stretch}
+.toprow .gb{flex:none;padding:8px 12px;font-size:14px;display:flex;align-items:center;white-space:nowrap}
+.dr{flex:1;min-width:0;background:linear-gradient(135deg,#ffe28a,#f5b73b 55%,#e8a317);border:1px solid #fff2b8;border-radius:14px;text-align:center;padding:4px 6px;display:flex;flex-direction:column;justify-content:center;color:#2a1a00;box-shadow:0 2px 12px #f5b73b66}
+.dr small{display:block;font-size:11px;color:#6b4600;font-weight:800}
+.dr b{font-size:28px;line-height:1.1;color:#2a1a00}
+.dr small.br{display:inline;font-size:12px}
+.hdr{display:flex;justify-content:space-between;align-items:center}.hdr b{font-family:'Noto Sans Ethiopic','Abyssinica SIL',sans-serif;font-size:24px;font-weight:900;color:var(--or)}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;color:#a9b8da}
+.bot{display:flex;gap:12px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:26px;padding:14px}
+.wal small{display:block;font-size:11px;letter-spacing:.15em;color:var(--mu);font-weight:700}.wal b{font-size:34px}
+.play{flex:1;border:0;border-radius:20px;background:var(--gr);color:var(--dk);font-size:24px;font-weight:900;padding:18px 8px;box-shadow:0 8px 24px #22c55e55}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a1224f5;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:20px;text-align:center}
+.ov.on{display:flex}
+.hint{font-size:13px;color:var(--mu);text-align:center}
+.grid{flex:1;min-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-content:start;background:#0d1730;border:1px solid var(--ln);border-radius:18px;padding:8px}
+.n{background:#182650;border:1.5px solid #33477a;border-radius:9px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.n.mine{background:var(--gr);border-color:var(--gr);color:var(--dk)}.n.tk{background:var(--tk);border-color:var(--tk);color:#fff;font-weight:900;opacity:1}
+/* bonus winner's cartela: turns GOLD for everybody after it is announced */
+.n.bn{background:linear-gradient(135deg,#ffe28a,#f5b73b);border-color:#fff7d6;color:#2a1a00;font-weight:900;animation:bnp 1.2s ease-in-out infinite}
+@keyframes bnp{0%,100%{box-shadow:0 0 0 0 #f5b73b88}50%{box-shadow:0 0 12px 3px #f5b73bcc}}
+/* small congratulations line at the top of the lobby, stays until the game starts */
+.bnr{display:none;flex:none;text-align:center;font-size:12px;font-weight:800;line-height:1.4;color:var(--or);background:#2a2208;border:1px solid var(--or);border-radius:10px;padding:5px 8px}
+.prev{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prev:empty{display:none}
+.card{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.card .h{border-radius:6px;font-weight:800;text-align:center;padding:3px 0;font-size:13px;color:#fff}
+.card .c{background:#f4f7ff;color:#0a1a3a;border-radius:6px;aspect-ratio:1.15;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+.card .c.m{background:var(--gr);color:var(--dk)}.card .c.l{outline:3px solid var(--or);transform:scale(1.06)}.card .c.w{background:var(--or);color:#2a1a00}
+.prev .card .c{font-size:13px;aspect-ratio:1.4}.prev .card .h{font-size:10px}.cn{text-align:center;color:var(--or);font-weight:800;letter-spacing:.1em;font-size:12px;margin-bottom:4px}
+.mc{background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:10px}
+.watch{background:var(--cd);border:1px dashed var(--ln);border-radius:18px;padding:18px;text-align:center;color:#a9b8da}
+.inp{width:100%;padding:13px;border-radius:12px;border:1px solid var(--ln);background:var(--cd);color:var(--tx);font-size:16px}
+.li{display:flex;justify-content:space-between;background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.mth{display:flex;align-items:center;gap:12px;background:var(--cd);border:2px solid var(--ln);border-radius:16px;padding:12px 14px}.mth b{font-size:17px;color:var(--or)}.mth span{font-size:22px;font-weight:800;letter-spacing:.04em}.mth small{color:var(--mu);font-weight:700}.mth .lg{width:54px;height:54px;border-radius:14px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;font-weight:900;color:#fff}.mth div{display:flex;flex-direction:column;gap:2px;min-width:0}.mth.on{border-color:var(--gr);background:#12305a}
+/* GAME LAYOUT (bigger): board takes more width, bigger numbers, bigger ball */
+.game{flex:1;display:flex;gap:6px;min-height:0}
+.board{width:52%;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;grid-auto-rows:1fr}
+.board .hd{border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff}
+.nn{display:flex;align-items:center;justify-content:center;border-radius:7px;background:#182650;border:1px solid #33477a;font-weight:700;font-size:15px}
+/* CALLED numbers: violet (clearly different from the green cards and the BINGO header colours); the LAST called number is bright gold */
+.nn.k{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:#a78bfa;color:#fff;font-weight:900}
+.nn.l{background:linear-gradient(135deg,#ffe28a,#f5b73b);border-color:#fff7d6;color:#2a1a00;font-weight:900;box-shadow:0 0 0 2px #fff,0 0 12px 3px #f5b73bcc}
+.side{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.box{background:var(--cd);border:1px solid var(--ln);border-radius:18px}
+.recent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;min-height:50px}
+.rec{display:flex;gap:6px;justify-content:center}.rec span{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.recent .rec span{width:38px;height:38px;font-size:11px}
+.spk{background:none;border:0;font-size:24px;color:var(--tx)}
+/* BIG BALL: solid yellow, a little smaller than before, and it ROLLS in from the right every time a number is called (starts together with the voice) */
+.bigbox{display:flex;align-items:center;justify-content:center;padding:8px 4px;overflow:hidden;position:relative}
+.bigbox:after{content:"";position:absolute;left:18%;right:18%;bottom:5px;height:7px;border-radius:50%;background:radial-gradient(ellipse at center,#0008,#0000 70%);pointer-events:none}
+.bigb{width:clamp(86px,27vw,128px);height:clamp(86px,27vw,128px);flex:none;border-radius:50%;background:#ffd600;color:#1a1200;border:7px solid #fff;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,7.2vw,34px);font-weight:900;padding:0;white-space:nowrap;box-shadow:0 6px 14px #0006;will-change:transform}
+@keyframes rollin{
+ 0%{transform:translateY(-170%) rotate(-1080deg);opacity:.2}
+ 55%{transform:translateY(10%) rotate(40deg);opacity:1}
+ 72%{transform:translateY(-6%) rotate(-14deg)}
+ 86%{transform:translateY(2%) rotate(5deg)}
+ 100%{transform:translateY(0) rotate(0)}}
+@keyframes glow{0%,100%{box-shadow:0 6px 14px #0006}50%{box-shadow:0 0 26px 8px #ffd600}}
+.bigb.new{animation:rollin .65s cubic-bezier(.22,.7,.3,1),glow .6s ease-in-out .65s 2}
+/* COMPACT automatic toggle so the board gets more room */
+.auto{display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-weight:800;letter-spacing:.04em;font-size:11px}
+.sw{width:38px;height:22px;border-radius:11px;background:var(--gr);position:relative}.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:#3a4a6e}.sw.off:after{right:auto;left:3px}
+.cardsbox{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px}
+.cardsbox .mc{padding:6px;margin-bottom:6px}.cardsbox .card .c{font-size:13px;aspect-ratio:1}.cardsbox .card .h{font-size:11px}
+/* COMPACT bottom buttons (ውጣ / አድስ / አውቶማቲክ): small, so the 75-number board stretches taller */
+.bar2{display:flex;gap:6px;flex:none}.bar2 .gb{flex:1;padding:6px 6px;font-size:13px;border-radius:10px;line-height:1.2}
+.bar2 .gb:not(#act){flex:.55}
+#game .pill{padding:3px 2px}#game .pill b{font-size:16px}#game .pill small{font-size:9px}
+/* TELEGRAM-STYLE bottom bar: floating rounded pill, line icons, blue highlighted active tab */
+.gnav{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);display:flex;gap:2px;background:#17213a;border:1px solid #26365e;border-radius:28px;padding:6px;z-index:5;box-shadow:0 6px 20px #0009}
+.gnav div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 6px;border-radius:22px;font-size:11px;font-weight:700;color:#e8eefc;transition:background .2s,color .2s,transform .1s}
+.gnav div:active{transform:scale(.94)}
+.gnav svg{width:26px;height:26px}
+.gnav div.on{background:#24385f;color:#4aa8ff}
+/* BINGO banner shown on every win */
+.bgw{font-size:clamp(56px,20vw,96px);font-weight:900;letter-spacing:.04em;line-height:1;background:linear-gradient(90deg,#3b82f6,#06b6d4,#22c55e,#f5b73b,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 14px #f5b73b88)}
+.ov.on .bgw{animation:bgpop .9s cubic-bezier(.2,1.4,.4,1),bgpulse 1s ease-in-out .9s infinite}
+@keyframes bgpop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.25) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes bgpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* weekly top players */
+.wk{display:flex;flex-direction:column;gap:10px}
+.wk .me{background:var(--cd);border:1px solid var(--ln);border-radius:18px;padding:12px 14px}.wk .me b{color:var(--or)}.wk .me small{display:block;color:var(--mu);font-weight:700;margin-top:2px}
+.wk .me small #wkt{color:var(--or);font-weight:900;font-variant-numeric:tabular-nums}
+.wk .cg{background:linear-gradient(135deg,#3a2e0a,#12305a);border:1px solid var(--or);border-radius:16px;padding:12px;text-align:center;font-weight:800;line-height:1.5}
+.pod{display:flex;gap:8px;align-items:flex-end}
+.pod .pc{flex:1;min-width:0;border-radius:20px;padding:10px 6px 12px;text-align:center;border:1px solid var(--ln);background:var(--cd)}
+.pod .p1{border-color:var(--or);background:linear-gradient(#3a2e0a,#111c36);padding-bottom:18px;box-shadow:0 0 22px #f5b73b33}
+.pod .p2{border-color:#9aa8c7;background:linear-gradient(#2a3347,#111c36)}.pod .p3{border-color:#b9773c;background:linear-gradient(#3a2614,#111c36)}
+.pod .md{font-size:30px;line-height:1.1}.pod .nm{font-weight:800;font-size:13px;overflow-wrap:anywhere;margin-top:2px}.pod .ph{font-size:10px;color:var(--mu)}
+.pod .gm{font-size:11px;color:var(--mu);font-weight:700;margin-top:2px}.pod .pr{color:var(--or);font-weight:900;font-size:15px;margin-top:4px}
+.rk{display:flex;gap:10px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.rk .no{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--gr);background:#0f2a1c;display:flex;align-items:center;justify-content:center;font-weight:900}
+.rk .in{flex:1;min-width:0}.rk .in b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .in small{color:var(--mu);font-weight:700}
+.rk .rt{text-align:right;font-weight:800;font-size:13px;color:var(--mu)}.rk .rt b{display:block;color:var(--or);font-size:15px}
+.wk h3{font-size:14px;color:var(--mu);letter-spacing:.06em;margin-top:4px}
+.toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:var(--rd);color:#fff;font-weight:800;padding:12px 20px;border-radius:14px;z-index:20;display:none;max-width:90vw;text-align:center}
+/* promo banner */
+.pbn{position:relative;flex:none;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.pbt{display:flex;transition:transform .5s ease;touch-action:pan-y}
+.pbs{min-width:100%;height:118px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-family:'Noto Sans Ethiopic','Abyssinica SIL',sans-serif}
+.pbs div{flex:1;min-width:0}.pbs em{font-style:normal;font-size:34px;margin-left:8px}
+.pbs span{display:inline-block;font-size:10px;font-weight:800;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:20px;margin-bottom:6px}
+.pbs b{display:block;font-size:17px;line-height:1.25;font-weight:900}.pbs small{display:block;font-size:12px;opacity:.92;margin-top:4px;line-height:1.35}
+.pbd{position:absolute;bottom:6px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.pbd i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:.3s}.pbd i.on{width:18px;border-radius:4px;background:#fff}
+.pb1{background:linear-gradient(135deg,#6a11cb,#2575fc)}.pb2{background:linear-gradient(135deg,#f7971e,#e8590c)}.pb3{background:linear-gradient(135deg,#0f9b8e,#1fbf6a)}
+.pb4{background:linear-gradient(135deg,#ee0979,#ff6a00)}.pb5{background:linear-gradient(135deg,#0f2027,#2c5364)}.pb6{background:linear-gradient(135deg,#8e2de2,#4a00e0)}
+</style></head><body>
+<div class="toast" id="toast"></div>
+
+<div class="s" id="splash" style="justify-content:center"><div class="logo">አማን <i>BINGO</i></div><div class="bar"><div></div></div><p class="hint" id="smsg" style="margin-top:10px"></p></div>
+
+<div class="s on" id="home">
+  <div class="hdr"><b>አማን BINGO</b><button class="gb" onclick="alert('1. ሰዓቱ ሳያልቅ እስከ 2 ካርቴላ (ከ1 እስከ 600) ይምረጡ።\n2. ዋጋው ከቦርሳዎ ይቆረጣል።\n3. ቁጥሮች በራስ-ሰር ይጠራሉ።\n4. መስመር፣ ዓምድ ወይም ሰያፍ መጀመሪያ የሞላ ካርቴላ ደራሹን ያሸንፋል።')">ደንቦች</button></div>
+  <div class="pbn" id="pbn"><div class="pbt" id="pbt">
+    <div class="pbs pb1"><div><span>ፕሮሞሽን</span><b>አማን ቢንጎ — ይጫወቱ፣ ያሸንፉ!</b><small>ትልቅ ሽልማት በየጨዋታው ይጠብቅዎታል</small></div><em>🎯</em></div>
+    <div class="pbs pb2"><div><span>ቦነስ</span><b>ሚስጥራዊ ቦነስ ካርቴላ</b><small>ቦነስ ካርቴላ የያዘ ወዲያው ቦነስ ያሸንፋል</small></div><em>🎁</em></div>
+    <div class="pbs pb3"><div><span>ሳምንታዊ ስጦታ</span><b>ከ1 እስከ 10 ደረጃ ሽልማት</b><small>በሳምንቱ ከፍተኛ ደረጃ የያዙ ይሸለማሉ</small></div><em>🏆</em></div>
+    <div class="pbs pb4"><div><span>ዕለታዊ ስጦታ</span><b>በየቀኑ ስጦታ ለዕድለኞች</b><small>በየቀኑ ይጫወቱ፣ ስጦታ ያሸንፉ</small></div><em>🎉</em></div>
+    <div class="pbs pb5"><div><span>ፈጣን ገቢ</span><b>ፈጣን ተቀማጭ ገንዘብ</b><small>ቴሌብር፣ አቢሲኒያ፣ ኤም-ፔሳ እና ኢ-ብር</small></div><em>⚡</em></div>
+    <div class="pbs pb6"><div><span>ፈጣን ወጪ</span><b>ያሸነፉትን ወዲያው ያውጡ</b><small>ፈጣን እና አስተማማኝ ወጪ</small></div><em>💰</em></div>
+  </div><div class="pbd" id="pbd"></div></div>
+  <div class="mid"><div class="logo">አማን <i>BINGO</i></div><div class="bar" style="margin:0 auto"><div></div></div><p>ዋጋ <b id="hs">10</b> ብር · እስከ 2 ካርቴላ ይምረጡ</p><p id="hreg" style="color:var(--or);font-weight:700"></p></div>
+  <div class="bot"><div class="wal"><small>የቦርሳ ሒሳብ</small><b id="hw">…</b></div><button class="play" id="pb" onclick="play()">▶ ተጫወት</button></div>
+</div>
+
+<div class="s" id="lobby">
+  <div class="bnr" id="bnr"></div>
+  <div class="row toprow"><button class="gb" onclick="backHome()">← ተመለስ</button><div class="dr"><small>ደራሽ</small><div><b id="lder">0</b> <small class="br">ብር</small></div></div><button class="gb" onclick="key='';tick()">⟳ አድስ</button></div>
+  <div class="row"><div class="pill"><small>ዋና ቦርሳ</small><b id="lm">0</b></div><div class="pill"><small>የጨዋታ ቦርሳ</small><b id="lp">0</b></div><div class="pill"><small>ዋጋ</small><b id="ls">10</b></div><div class="pill"><small>ተጫዋቾች</small><b id="lpl">0</b></div><div class="pill t"><b id="lt">-</b></div></div>
+  <p class="hint">ካርቴላ ለመምረጥ ቁጥር ይንኩ (እስከ 2)። <span style="color:#22c55e">አረንጓዴ</span> = የእርስዎ · <span style="color:#dc2626;font-weight:900">ቀይ</span> = የተያዘ · <span style="color:#f5b73b;font-weight:900">ወርቃማ</span> = የቦነስ አሸናፊ</p>
+  <div class="grid" id="grid"></div>
+  <div class="prev" id="prev"></div>
+</div>
+
+<div class="s" id="game">
+  <div class="row"><div class="pill"><small>የጨዋታ ቁጥር</small><b id="gid">-</b></div><div class="pill"><small>ተጫዋች</small><b id="gp">0</b></div><div class="pill"><small>ውርርድ</small><b id="gbet">10</b></div><div class="pill"><small>ደራሽ</small><b id="gd">0</b></div><div class="pill"><small>የተጠሩ</small><b id="gc">0</b></div></div>
+  <div class="game">
+    <div class="board" id="board"></div>
+    <div class="side">
+      <div class="box recent"><div class="rec" id="rec"></div><button class="spk" id="sb" onclick="snd()">🔊</button></div>
+      <div class="box bigbox"><div class="bigb" id="big">—</div></div>
+      <div class="box auto" onclick="toggleAuto()">አውቶማቲክ <div class="sw" id="sw"></div></div>
+      <div class="box cardsbox"><div id="mycards"></div></div>
+    </div>
+  </div>
+  <div class="bar2"><button class="gb red" onclick="leaveGame()">ውጣ</button><button class="gb" onclick="tick()">አድስ</button><button class="gb" id="act" onclick="claim()" disabled>እየተመለከቱ ነው</button></div>
+</div>
+
+<div class="s" id="tab"><div id="tabc" style="display:flex;flex-direction:column;gap:8px"></div></div>
+<div class="gnav" id="gnav"><div class="on" onclick="tabTo(0)"><svg viewBox="0 0 24 24"><rect x="1.5" y="6" width="21" height="12" rx="6" fill="#8b5cf6"/><path d="M6.5 9.5v5M4 12h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="10.5" r="1.5" fill="#f5b73b"/><circle cx="18.5" cy="13.5" r="1.5" fill="#22c55e"/></svg>ጨዋታ</div><div onclick="tabTo(1)"><svg viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="#f5b73b"/><path d="M7 5H3.5v2a3.5 3.5 0 0 0 3.8 3.5M17 5h3.5v2a3.5 3.5 0 0 1-3.8 3.5" stroke="#f59e0b" stroke-width="1.6" fill="none"/><rect x="10.5" y="13.5" width="3" height="4" fill="#e8a317"/><rect x="7" y="17.5" width="10" height="3.5" rx="1.2" fill="#ef7d1a"/></svg>ደረጃ</div><div onclick="tabTo(2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#06b6d4"/><circle cx="12" cy="12" r="7.6" fill="#fff"/><path d="M12 7.5V12l3 2" stroke="#0e7490" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>ታሪክ</div><div onclick="tabTo(3)"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="3" fill="#f97316"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7" stroke="#c2570c" stroke-width="1.8" fill="none"/><rect x="2.5" y="12" width="19" height="2" fill="#c2570c"/><rect x="10.5" y="11" width="3" height="4" rx="1" fill="#fde08a"/></svg>ቦርሳ</div><div onclick="tabTo(4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="#60a5fa"/><path d="M3.5 21c0-4.6 3.8-7 8.5-7s8.5 2.4 8.5 7z" fill="#3b82f6"/></svg>መገለጫ</div></div>
+
+<div class="s" id="wal">
+  <div class="row"><button class="gb" onclick="goHome()">← ተመለስ</button></div>
+  <div class="li"><span>የሚወጣ ሒሳብ</span><span id="wb">0</span></div>
+  <div class="li"><span>ቦነስ (ለጨዋታ ብቻ)</span><span id="wbn">0</span></div>
+  <div class="row"><button class="gb act" id="tbd" style="flex:1" onclick="wf('d')">ገቢ አድርግ</button><button class="gb" id="tbw" style="flex:1" onclick="wf('w')">ወጪ አድርግ</button></div>
+  <div id="wform" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div id="whist" style="display:flex;flex-direction:column;gap:6px"></div>
+</div>
+
+<div class="ov" id="win"><div style="font-size:54px">👑</div><div class="bgw" id="wb2">ቢንጎ!</div><h1 id="wt" style="font-size:30px;color:var(--or)"></h1><p id="wn" style="margin:8px 0 14px;font-size:18px"></p><div id="wc" style="width:100%;max-width:340px"></div><p class="hint" id="ws" style="margin-top:14px"></p></div>
+
+<script>
+const API=location.hostname.endsWith("github.io")?"https://aman-bingo.amanamazi180.workers.dev":"";
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#0a1224");tg.setBackgroundColor("#0a1224")}catch(e){}try{if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}catch(e){}}
+const $=i=>document.getElementById(i),CL=["#3b82f6","#06b6d4","#22c55e","#f5b73b","#ef4444"];
+const L=n=>"BINGO"[Math.floor((n-1)/15)],F=n=>String(+Number(n).toFixed(2));
+/* deposit banks: Telebirr, BOA, M-Pesa, E-birr (the real numbers come from the server: Admin > Accounts; these are only the first-load defaults) */
+const PAY={telebirr:{n:"Telebirr",a:"0958828304",h:"AMANUEL"},boa:{n:"BOA",a:"266199511",h:"AMANUEL YISMAH"},mpesa:{n:"M-Pesa",a:"0706577754",h:"AMANUEL"},ebirr:{n:"E-birr",a:"0958828304",h:"AMANUEL"}};
+const LG={telebirr:["#0a8fd8","T"],boa:["#c9a227","B"],mpesa:["#16a34a","M"],ebirr:["#16a34a","E"],cbe:["#7b2a7e","C"],dashen:["#1b4fa3","D"],oromia:["#0b7a3b","O"],awash:["#e07b00","A"]};
+const ERR={no_api:"የሰርቨር አድራሻ አልተቀመጠም (index.html API መስመር)",not_registered:"እባክዎ መጀመሪያ በቦቱ ይመዝገቡ (ስልክ ቁጥርዎን ያጋሩ)",insufficient_balance:"በቂ ሒሳብ የለዎትም - መጀመሪያ ገቢ ያድርጉ",round_closed:"ዙሩ ጀምሯል",max_cards:"ከ2 ካርቴላ በላይ መያዝ አይችሉም",taken:"ካርቴላው ተይዟል",bad_input:"ያስገቡትን ቁጥሮች ያረጋግጡ",too_many_pending:"በመጠባበቅ ላይ ብዙ የገቢ ጥያቄዎች አሉዎት። እስኪረጋገጡ ይጠብቁ።",txid_used:"ይህ የግብይት ቁጥር ቀድሞ ጥቅም ላይ ውሏል",deposit_required:"ወጪ ከማድረግዎ በፊት ገቢ ያድርጉ",withdraw_pending:"በመጠባበቅ ላይ ያለ የወጪ ጥያቄ አለዎት። እስኪፈቀድ ይጠብቁ።",unauthorized:"ጨዋታውን ከቴሌግራም ቦት ይክፈቱ",server_error:"የሰርቨር ችግር፣ እንደገና ይሞክሩ",banned:"አካውንትዎ ታግዷል። ድጋፍን ያነጋግሩ።",paused:"ጨዋታው ለጊዜው ቆሟል",locked:"🔒 ይህ ዙር ተቆልፏል፦ የያዙትን ካርቴላ መቀየር አይቻልም"};
+let ready=false,S=null,off=0,inGame=false,looping=false,snd_on=true,lastN=0,rid=0,key="",reg=false,pend=0,gkey="";
+/* SHS = the called numbers that are SHOWN on screen. A number is shown at the exact moment its voice starts, so the screen and the voice are always in sync. */
+let SHS=new Set();const endAt={id:0,t:0};
+function show(id){document.querySelectorAll(".s").forEach(e=>e.classList.remove("on"));$(id).classList.add("on");$("gnav").style.display=id==="game"?"none":"flex";if(id!=="game")stopVoice()}
+function setNav(i){document.querySelectorAll("#gnav div").forEach((d,k)=>d.classList.toggle("on",k===i))}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let _t;function toast(m,ok){const t=$("toast");t.textContent=m;t.style.background=ok?"var(--gr)":"var(--rd)";t.style.color=ok?"var(--dk)":"#fff";t.style.display="block";clearTimeout(_t);_t=setTimeout(()=>t.style.display="none",ok?5000:2600)}
+function initData(){let d=tg&&tg.initData||"";if(!d){try{d=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData")||""}catch(e){}}return d}
+/* api(): reading requests (GET) are tried up to 3 times when the server or the network has a short hiccup, so one failed request never shows "server problem".
+   Writing requests (POST: pick, deposit, withdraw ...) are sent once here; pick() below checks the real state and retries safely. */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(p,b){
+  if(API.indexOf("PASTE_")===0)throw"no_api";
+  const tries=b?1:3;
+  for(let a=0;a<tries;a++){
+    const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
+    try{
+      const r=await fetch(API+p,{method:b?"POST":"GET",headers:{"content-type":"application/json","x-init-data":initData()},body:b?JSON.stringify(b):undefined,signal:c.signal});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw d.error||"server_error";
+      return d;
+    }catch(e){
+      const er=typeof e==="string"?e:"server_error"; /* network failure, timeout or any unexpected error = "server_error" */
+      if(er==="server_error"&&a<tries-1){await sleep(600*(a+1));continue}
+      throw er;
+    }finally{clearTimeout(to)}
+  }
+}
+
+/* card helpers (same generator as the server) */
+function mk(no){let s=no*7919+13;const r=()=>(s=(s*1664525+1013904223)%4294967296)/4294967296,cols=[];for(let c=0;c<5;c++){const p=Array.from({length:15},(_,i)=>c*15+i+1),o=[];for(let i=0;i<5;i++)o.push(p.splice(Math.floor(r()*p.length),1)[0]);cols.push(o)}cols[2][2]=0;return cols}
+function winLine(c,cl){const m=(a,b)=>c[a][b]===0||cl.includes(c[a][b]),ls=[];for(let i=0;i<5;i++){ls.push([0,1,2,3,4].map(j=>[j,i]));ls.push([0,1,2,3,4].map(j=>[i,j]))}ls.push([0,1,2,3,4].map(j=>[j,j]));ls.push([0,1,2,3,4].map(j=>[j,4-j]));ls.push([[0,0],[4,0],[0,4],[4,4]]);return ls.find(l=>l.every(([a,b])=>m(a,b)))||null}
+function cardHTML(no,cl,hl,last){const c=mk(no);let h='<div class="card">'+[..."BINGO"].map((l,i)=>`<div class="h" style="background:${CL[i]}">${l}</div>`).join("");for(let r=0;r<5;r++)for(let k=0;k<5;k++){const v=c[k][r],m=v===0||cl.includes(v),w=hl&&hl.some(x=>x[0]===k&&x[1]===r);h+=`<div class="c${w?" w":m?" m":""}${v&&v===last?" l":""}">${v===0?"★":v}</div>`}return h+"</div>"}
+
+/* VOICE v3 - every called number is spoken, in order, once, and the number appears on screen exactly when its voice starts.
+   - each number is queued separately
+   - sound files are loaded with retry
+   - a number waits for its own file (max 2 s) instead of skipping or playing a different one
+   - reveal(n) is called at the moment the voice starts: the board, the big ball and the recent balls update together with the voice */
+const _a={},_bp={};let _cur=null,_q=[],_playing=false,_vt=0,_src=null,AC=null,_unl=false,wonSnd=0,_tok=0;
+function aud(n){if(!_a[n]){const a=new Audio(n+".m4a");a.preload="auto";a.setAttribute("playsinline","");_a[n]=a}return _a[n]}
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function getBuf(k){if(_bp[k])return _bp[k];const c=ac();if(!c)return Promise.resolve(null);
+  return _bp[k]=fetch(k+".m4a").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>{const p=c.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})).catch(()=>{delete _bp[k];return null})}
+function preload(){const ks=[];for(let n=1;n<=75;n++)ks.push(n);ks.push("bingo");let i=0;
+  const w=()=>{if(i>=ks.length)return;const k=ks[i++];getBuf(k).then(b=>b||getBuf(k)).then(b=>b||getBuf(k)).then(w)};w();w();w();w()}
+function unlock(){const c=ac();if(!c)return;try{if(c.state!=="running")c.resume();if(!_unl){const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);_unl=true}}catch(e){}}
+["touchstart","touchend","click"].forEach(e=>document.addEventListener(e,unlock,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlock()});
+function stopVoice(){_tok++;_q=[];_playing=false;clearTimeout(_vt);if(_src){const s=_src;_src=null;s.onended=null;try{s.stop()}catch(e){}}if(_cur){try{_cur.pause()}catch(e){}_cur=null}}
+function reveal(n){SHS.add(n);if(inGame&&S&&S.round.status!=="lobby")drawGame()}
+function revealAll(){if(S)S.called.forEach(x=>SHS.add(x))}
+function nextVoice(){clearTimeout(_vt);const n=_q.shift();if(n===undefined){_playing=false;if(inGame&&S&&S.round.status==="ended")drawGame();return}
+  _playing=true;const my=++_tok;let done=false;
+  const fin=()=>{if(done||my!==_tok)return;done=true;clearTimeout(_vt);_src=null;nextVoice()};
+  const fallback=()=>{const a=aud(n);_cur=a;let sh=false;const sw=()=>{if(sh||my!==_tok)return;sh=true;reveal(n)};
+    a.onplaying=sw;a.onended=a.onerror=fin;_vt=setTimeout(()=>{try{a.pause()}catch(e){}fin()},6000);setTimeout(sw,800);
+    try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{sw();fin()})}catch(e){sw();fin()}};
+  Promise.race([getBuf(n),new Promise(r=>setTimeout(()=>r(null),2000))]).then(b=>{
+    if(my!==_tok)return;const c=AC;
+    /* the voice is started FIRST, then the ball + number are shown at the moment the sound really reaches the ear (output latency compensated) */
+    const vis=d=>{if(d>20)setTimeout(()=>{if(my===_tok)reveal(n)},d);else reveal(n)};
+    if(c&&b){
+      const go=()=>{if(my!==_tok)return;try{const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);_src=s;s.onended=fin;
+        _vt=setTimeout(()=>{try{s.stop()}catch(e){}fin()},Math.min(8000,b.duration*1000+800));s.start(0);
+        vis(Math.min(350,Math.round(((c.outputLatency||0)+(c.baseLatency||0))*1000)))}catch(e){_src=null;fallback()}};
+      if(c.state!=="running"){try{const pr=c.resume();if(pr&&pr.then)pr.then(go,go);else go()}catch(e){go()}}else go();
+      return}
+    fallback()})}
+function playNum(n){if(!snd_on){reveal(n);return}_q.push(n);if(_q.length>4)reveal(_q.shift());if(!_playing)nextVoice()}
+function fanfare(){try{if(!AC)ac();if(!AC)return;if(AC.state==="suspended")AC.resume();const t=AC.currentTime;[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76],[1319,.9]].forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);const a=t+d,e=a+(i===6?.9:.18);g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(.35,a+.02);g.gain.exponentialRampToValueAtTime(.0001,e);o.start(a);o.stop(e+.05)})}catch(e){}}
+/* BINGO sound: plays on EVERY win for EVERY player (even if the number voice is muted). Order of tries: decoded file, normal audio file, built-in fanfare. */
+function winSound(){stopVoice();ac();unlock();
+  const alt=()=>{try{const a=aud("bingo");a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(fanfare)}catch(e){fanfare()}};
+  getBuf("bingo").then(b=>{const c=AC;if(c&&b){try{if(c.state!=="running")c.resume();const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);return}catch(e){}}alt()}).catch(alt)}
+function snd(){snd_on=!snd_on;if(!snd_on){stopVoice();revealAll();if(inGame&&S&&S.round.status!=="lobby")drawGame()}$("sb").textContent=snd_on?"🔊":"🔇"}
+
+/* flow */
+function fail(e){
+  const h=$("hreg");
+  if(e==="unauthorized"){
+    h.innerHTML=(initData()?"⚠️ ሰርቨሩ የቴሌግራም መግቢያዎን ማረጋገጥ አልቻለም። በCloudflare ያለው BOT_TOKEN የ@Amanbingo2bot ቶክን መሆኑን ያረጋግጡ።":"⚠️ ይህን መስኮት ዘግተው ጨዋታውን በቦቱ የ«ተጫወት» ቁልፍ ይክፈቱ።")+`<br><button class="gb" style="margin-top:10px" onclick="tg?tg.close():location.href='https://t.me/Amanbingo2bot'">ዝጋ</button>`
+  }else h.innerHTML=(ERR[e]||"መገናኘት አልተቻለም። ኢንተርኔትዎን ያረጋግጡ እና እንደገና ይሞክሩ።")+`<br><button class="gb" style="margin-top:10px" onclick="boot()">⟳ እንደገና ሞክር</button>`
+}
+async function boot(){
+  if(API.indexOf("PASTE_")===0){$("hreg").textContent="ማስተካከያ ያስፈልጋል፦ የWorker አድራሻዎን በindex.html (API መስመር) ያስገቡ።";return}
+  for(let a=0;a<5;a++){
+    try{const [me,st]=await Promise.all([api("/api/me"),api("/api/state")]);reg=me.registered;S=st;off=st.now-Date.now();ready=true;goHome(me);return}
+    catch(e){
+      if(e==="unauthorized"&&a===0){await new Promise(r=>setTimeout(r,900));continue}
+      if(typeof e==="string"&&e!=="server_error"){fail(e);return}
+      $("hreg").textContent="እንደገና በመገናኘት ላይ… ("+(a+1)+"/5)";
+      await new Promise(r=>setTimeout(r,1500*(a+1)));
+    }
+  }
+  fail("net");
+}
+async function goHome(me){
+  inGame=false;show("home");setNav(0);
+  try{me=me||await api("/api/me");reg=me.registered;$("hw").textContent=F(me.balance+me.bonus)}catch(e){}
+  $("hreg").textContent=reg?"":"መጀመሪያ ይመዝገቡ፦ ቦቱን ከፍተው ስልክ ቁጥርዎን ያጋሩ";$("pb").style.opacity=reg?1:.5;
+  if(S)$("hs").textContent=S.round.stake;
+}
+function play(){
+  if(ready&&!reg){toast(ERR.not_registered);return}
+  unlock();preload();inGame=true;key="";gkey="";lastN=0;rid=0;if(S)render();if(!looping)loop();else tick();
+}
+/* polling: far fewer requests than once a second - the server is asked again just when something can change */
+function gap(){
+  if(document.hidden)return 4000;
+  const r=S.round,t=Date.now()+off;
+  if(r.status==="lobby"){const left=r.start_ts+r.lobby_ms-t;return left<=0?600:Math.min(2000,left+300)}
+  if(r.status==="running"){const nx=r.start_ts+r.lobby_ms+S.called.length*r.call_ms-t;return Math.max(500,Math.min(4000,nx+350))}
+  return 1500;
+}
+async function loop(){looping=true;while(inGame){await tick();await new Promise(r=>setTimeout(r,S?gap():1500))}looping=false}
+setInterval(()=>{if(inGame&&S&&S.round.status==="lobby"&&pend===0)drawLobby()},1000);
+async function tick(){
+  if(pend>0)return;
+  try{const s=await api("/api/state");if(pend>0)return;S=s;off=S.now-Date.now();if(inGame)render()}
+  catch(e){if(e==="not_registered"||e==="unauthorized"){inGame=false;toast(ERR[e]);goHome()}}
+}
+function render(){
+  const r=S.round;
+  if(r.id!==rid){rid=r.id;lastN=S.called.length;key="";gkey="";stopVoice();SHS=new Set(S.called);window._bk=null} /* numbers already called when you open the round are shown at once (silent); new ones are shown with their voice */
+  if(r.status==="lobby"){$("win").classList.remove("on");show("lobby");drawLobby()}
+  else{show("game");drawGame()}
+}
+/* secret bonus: S.bround = { locked, wins:[{cartela,name,amount}] }. The secret cartela numbers are never sent by the server. */
+const bonusInfo=()=>(S&&S.bround)||{locked:false,wins:[]};
+function drawLobby(){
+  const r=S.round,left=Math.max(0,Math.ceil((r.start_ts+r.lobby_ms-(Date.now()+off))/1000));
+  $("lt").textContent=left+"s";$("lm").textContent=F(S.balance);$("lp").textContent=F(S.bonus);$("ls").textContent=r.stake;
+  $("lder").textContent=F(S.taken.length*r.stake*0.8);
+  $("lpl").textContent=S.taken.length;
+  const bi=bonusInfo(),bw=bi.wins||[];
+  const k=JSON.stringify([S.taken,S.mine,bw]);if(k===key)return;key=k;
+  const bnr=$("bnr");
+  if(bw.length){bnr.innerHTML=bw.map(w=>"🎉 እንኳን ደስ አለዎት "+esc(w.name)+"! "+F(w.amount)+" ብር ቦነስ አሸንፈዋል · ካርቴላ #"+w.cartela).join("<br>");bnr.style.display="block"}
+  else{bnr.innerHTML="";bnr.style.display="none"}
+  const gold=new Set(bw.map(w=>w.cartela)),g=$("grid");
+  /* the 600 cells are built ONCE; later updates only change the class of the cells that changed (no full redraw = no lag) */
+  if(g.children.length!==600){let h="";for(let i=1;i<=600;i++)h+=`<div class="n" data-n="${i}">${i}</div>`;g.innerHTML=h;g.onclick=e=>{const n=+e.target.dataset.n;if(n)pick(n)}}
+  const ch=g.children,tk=new Set(S.taken),mi=new Set(S.mine);
+  for(let i=1;i<=600;i++){const c="n"+(gold.has(i)?" bn":mi.has(i)?" mine":tk.has(i)?" tk":"");if(ch[i-1].className!==c)ch[i-1].className=c}
+  const pk=S.mine.join(",");if(pk!==window._pk){window._pk=pk;$("prev").innerHTML=S.mine.map(n=>`<div><div class="cn">ካርቴላ #${n}</div>${cardHTML(n,[])}</div>`).join("")}
+}
+async function pick(n){
+  if(S.taken.includes(n)&&!S.mine.includes(n))return;
+  const had=S.mine.includes(n);
+  if(had&&bonusInfo().locked){toast(ERR.locked);return} /* bonus round: a taken cartela can't be dropped or changed */
+  if(!had&&S.mine.length>=2){toast(ERR.max_cards);return}
+  const bk=[S.mine.slice(),S.taken.slice()];
+  if(had){S.mine=S.mine.filter(x=>x!==n);S.taken=S.taken.filter(x=>x!==n)}
+  else{S.mine.push(n);S.taken.push(n)}
+  key="";drawLobby();pend++;
+  try{const s=await api(had?"/api/unpick":"/api/pick",{cartela:n});
+    if(s.bonus_won)toast("🎉 እንኳን ደስ አለዎት! "+F(s.bonus_won)+" ብር ቦነስ አሸንፈዋል!",1);
+    if(pend===1){S=s;key="";render()}
+    if(tg&&tg.HapticFeedback)tg.HapticFeedback.selectionChanged()}
+  catch(e){
+    /* a short server / network hiccup: first look at what the server really has. If the pick already went through, nothing is shown; if not, it is sent once more. */
+    if(e==="server_error"){
+      try{
+        const s2=await api("/api/state");
+        if(s2.mine.includes(n)===!had){if(pend===1){S=s2;key="";render()}return}
+        const s3=await api(had?"/api/unpick":"/api/pick",{cartela:n});
+        if(pend===1){S=s3;key="";render()}return
+      }catch(x){e=x}
+    }
+    if(pend===1){S.mine=bk[0];S.taken=bk[1];key="";drawLobby()}toast(ERR[e]||e)}
+  finally{pend--;if(pend===0)tick()}
+}
+function buildBoard(){let h="";[..."BINGO"].forEach((l,i)=>h+=`<div class="hd" style="background:${CL[i]}">${l}</div>`);for(let r=1;r<=15;r++)for(let c=0;c<5;c++){const n=c*15+r;h+=`<div class="nn" id="b${n}">${n}</div>`}$("board").innerHTML=h}
+function drawGame(){
+  const r=S.round,all=S.called;
+  $("gid").textContent=r.id;$("gp").textContent=(S.taken&&S.taken.length)?S.taken.length:S.players;$("gbet").textContent=r.stake;$("gd").textContent=F(S.derash);
+  /* NEW numbers: the last 3 are spoken in order and each one is SHOWN when its voice starts; older ones (phone was asleep) are shown silently at once */
+  if(all.length>lastN){const run=r.status==="running",f=Math.max(lastN,all.length-3);for(let i=lastN;i<all.length;i++){if(run&&snd_on&&i>=f)playNum(all[i]);else SHS.add(all[i])}lastN=all.length}
+  const cl=all.filter(x=>SHS.has(x)),n=cl[cl.length-1];
+  $("gc").textContent=cl.length;
+  const gk=r.id+"|"+cl.length+"|"+S.mine.join(",");
+  if(gk!==gkey){gkey=gk; /* the board and cards are rebuilt only when a number is shown or the cartelas change */
+    /* BIG BALL first (before any heavy redraw): solid yellow, ROLLS in the same moment as the voice */
+    const bg=$("big");bg.textContent=n?L(n)+"-"+n:"—";
+    const bk=r.id+"|"+cl.length;if(n&&bk!==window._bk){window._bk=bk;bg.classList.remove("new");void bg.offsetWidth;bg.classList.add("new")}
+    for(let i=1;i<=75;i++)$("b"+i).className="nn"+(i===n?" l":cl.includes(i)?" k":"");
+    $("rec").innerHTML=cl.slice(-3).reverse().map(x=>`<span style="background:${CL[Math.floor((x-1)/15)]}">${L(x)}-${x}</span>`).join("");
+    $("mycards").innerHTML=S.mine.length?S.mine.map(c=>`<div class="mc"><div class="cn">ካርቴላ #${c}</div>${cardHTML(c,cl,null,n)}</div>`).join(""):'<div style="text-align:center;padding:26px 6px"><b style="font-size:20px">እየተመለከቱ<br>ነው</b><p class="hint" style="margin-top:10px">ቀጣዩ ዙር በቅርቡ ይጀምራል። እዚህ ይጠብቁ።</p></div>'}
+  const ab=$("act");$("sw").className="sw"+(S.auto?"":" off");
+  if(!S.mine.length){ab.textContent="እየተመለከቱ ነው";ab.disabled=true;ab.style.cssText="opacity:.5"}
+  else if(S.auto){ab.textContent="አውቶማቲክ";ab.disabled=true;ab.style.cssText="background:var(--gr);color:var(--dk);border-color:var(--gr)"}
+  else{ab.textContent="ቢንጎ";ab.disabled=false;ab.style.cssText="background:#dc2626;color:#fff;border:2px solid #f5b73b"}
+  const ov=$("win");
+  if(r.status==="ended"||r.status==="cancelled"){
+    if(r.status==="ended"){
+      /* wait until the last called number has been shown AND spoken, then show the winner + play the BINGO sound (max 8 s wait) */
+      if(endAt.id!==r.id){endAt.id=r.id;endAt.t=Date.now()}
+      if((_playing||_q.length)&&Date.now()-endAt.t<8000)return;
+      revealAll()}
+    const cl2=all,sec=Math.max(0,Math.ceil((r.rest_ms-(Date.now()+off-r.ended_ts))/1000));ov.classList.add("on");
+    if(r.status==="ended"){const w=S.winners,me=w.some(x=>S.mine.includes(x.cartela));
+      if(wonSnd!==r.id){wonSnd=r.id;winSound()} /* BINGO sound on EVERY win, for every player */
+      $("wb2").style.display="block";$("wt").textContent=me?"🎉 አሸንፈዋል!":"🏆 አሸናፊ";$("wn").textContent=w.map(x=>x.name).join(", ")+" አሸንፈዋል፦ "+F(S.derash/w.length)+" ብር";
+      $("wc").innerHTML=w.length?`<div class="cn">ካርቴላ #${w[0].cartela}</div>`+cardHTML(w[0].cartela,cl2,winLine(mk(w[0].cartela),cl2)):""}
+    else{$("wb2").style.display="none";$("wt").textContent="ዙሩ ተሰርዟል";$("wn").textContent="በቂ ተጫዋች የለም። ዋጋዎ ተመልሷል።";$("wc").innerHTML=""}
+    $("ws").textContent="ቀጣይ ዙር በ"+sec+" ሰከንድ"}
+  else ov.classList.remove("on");
+}
+async function backHome(){
+  inGame=false;
+  if(bonusInfo().locked){toast("🔒 ካርቴላዎ ለዚህ ዙር እንደተቆለፈ ይቆያል")} /* bonus round: cartelas cannot be released */
+  else for(const n of S.mine.slice()){try{await api("/api/unpick",{cartela:n})}catch(e){}}
+  goHome()}
+function leaveGame(){inGame=false;$("win").classList.remove("on");goHome()}
+
+/* wallet */
+const SL=x=>({pending:"በመጠባበቅ ላይ",paid:"ተፈቅዷል",approved:"ተፈቅዷል",rejected:"ውድቅ ተደርጓል"}[x]||x),SC=x=>x==="paid"||x==="approved"?"#22c55e":x==="rejected"?"#ef4444":"#f5b73b";
+const hrows=me=>[...me.deposits.filter(x=>x.status==="approved").map(x=>["Deposit",x]),...me.withdrawals.map(x=>["Withdraw",x])].map(([t,x])=>t==="Deposit"?`<div class="li"><span>ገቢ ${F(x.amount)}</span><span></span></div>`:`<div class="li"><span>ወጪ ${F(x.amount)}</span><span style="color:${SC(x.status)}">${SL(x.status)}</span></div>`).join("");
+let sel="telebirr",wsel="telebirr",pendW=false;const WM={cbe:"CBE",dashen:"Dashen Bank",oromia:"Oromia Bank",awash:"Awash Bank",boa:"BOA",mpesa:"M-Pesa",telebirr:"Telebirr",ebirr:"E-birr"}; /* WITHDRAW: the player can receive money in any of these; DEPOSIT shows only our 4 accounts (PAY above) */
+/* bank logos: logo-telebirr.jpg, logo-boa.jpg, logo-mpesa.jpg, logo-ebirr.jpg (and optionally logo-cbe.jpg, logo-dashen.jpg, logo-oromia.jpg, logo-awash.jpg) next to index.html; until a logo exists a coloured letter is shown. A picture saved in Admin > Accounts is used first. */
+const lg=(k,acc)=>`<img class="lg" src="${acc&&PAY[k]&&PAY[k].img?PAY[k].img:"logo-"+k+".jpg"}" alt="" onerror="this.outerHTML='<i class=&quot;lg&quot; style=&quot;background:${LG[k][0]}&quot;>${LG[k][1]}</i>'">`;
+function wmSel(k){wsel=k;document.querySelectorAll(".mth").forEach(e=>e.classList.toggle("on",e.id==="wm_"+k))}
+function pmSel(k){sel=k;document.querySelectorAll(".mth").forEach(e=>e.classList.toggle("on",e.id==="pm_"+k))}
+function wf(t){
+  $("tbd").classList.toggle("act",t==="d");$("tbw").classList.toggle("act",t==="w");
+  if(t==="w"&&pendW){$("wform").innerHTML='<div class="watch">⏳ በመጠባበቅ ላይ ያለ የወጪ ጥያቄ አለዎት።<br>ሌላ ከመጠየቅዎ በፊት እስኪፈቀድ ይጠብቁ።</div>';return}
+  if(!PAY[sel])sel=Object.keys(PAY)[0];
+  $("wform").innerHTML=t==="d"?Object.keys(PAY).map(k=>`<div class="mth" id="pm_${k}" onclick="pmSel('${k}')">${lg(k,1)}<div><b>${PAY[k].n}</b><span onclick="cp('${PAY[k].a}',event)">${PAY[k].a} 📋</span><small>${PAY[k].h}</small></div></div>`).join("")+`<input class="inp" id="fa1" type="number" inputmode="numeric" placeholder="መጠን (ቢያንስ 30 ብር)"><input class="inp" id="fa2" placeholder="የግብይት ቁጥር"><button class="gb" style="background:var(--gr);color:var(--dk)" onclick="dep()">ገቢውን አስገባ</button>`
+ :Object.keys(WM).map(k=>`<div class="mth" id="wm_${k}" onclick="wmSel('${k}')">${lg(k)}<div><b>${WM[k]}</b><small>እዚህ ይቀበሉ</small></div></div>`).join("")+`<input class="inp" id="fa2" placeholder="የሂሳብ ቁጥርዎ / ስልክ"><input class="inp" id="fa3" placeholder="የሂሳብ ባለቤት ስም"><input class="inp" id="fa1" type="number" inputmode="numeric" placeholder="መጠን (ቢያንስ 50 ብር)"><button class="gb" onclick="wd()">ወጪ ጠይቅ</button>`;
+  if(t==="d")pmSel(sel);else wmSel(wsel)}
+/* deposit accounts come from the server (Admin > Accounts): number, name and picture */
+function applyAcc(a){if(!a)return;const N={telebirr:"Telebirr",boa:"BOA",mpesa:"M-Pesa",ebirr:"E-birr"};Object.keys(PAY).forEach(k=>delete PAY[k]);["telebirr","boa","mpesa","ebirr"].forEach(k=>{if(a[k]&&a[k].a)PAY[k]={n:N[k],a:a[k].a,h:a[k].h,img:a[k].img||""}})}
+async function openWallet(){show("wal");setNav(3);$("wform").innerHTML="";try{const me=await api("/api/me?acc=1");applyAcc(me.accounts);$("wb").textContent=F(me.balance);$("wbn").textContent=F(me.bonus);pendW=me.withdrawals.some(x=>x.status==="pending");
+  $("whist").innerHTML=hrows(me);wf("d")}catch(e){toast(ERR[e]||e)}}
+async function dep(){try{const d=await api("/api/deposit",{amount:$("fa1").value,txid:$("fa2").value,method:sel});toast(d.status==="approved"?"✅ ገቢው ደርሷል":"✅ ገቢው ተልኳል። ልክ እንደተረጋገጠ ሒሳብዎ ይታደሳል።");openWallet()}catch(e){toast(ERR[e]||e)}}
+async function wd(){try{await api("/api/withdraw",{amount:$("fa1").value,account:$("fa2").value,name:$("fa3").value,method:wsel});toast("✅ የወጪ ጥያቄ ተልኳል - በመጠባበቅ ላይ");openWallet()}catch(e){toast(ERR[e]||e)}}
+function tabTo(i){clearInterval(wkTimer);inGame=false;$("win").classList.remove("on");setNav(i);if(i===0){goHome();return}if(i===3){openWallet();return}show("tab");$("tabc").innerHTML='<p class="hint">…</p>';if(i===1)scoresPage("weekly");else if(i===2)histPage();else profPage()}
+const pz=x=>x>0?F(x)+" ብር":"";
+/* WEEKLY COUNTDOWN: starts when the admin presses "Start weekly bonus" (Admin > Weekly, default 7 days). The server sends ends_ts; the page counts down live every second.
+   While the weekly bonus is OFF it shows "not started yet" instead of 0 days 0 hours. */
+let wkTimer=0;
+function wkTick(){
+  const el=$("wkt");if(!el){clearInterval(wkTimer);return}
+  const s=Math.max(0,Math.floor((+el.dataset.end-(Date.now()+off))/1000));
+  if(s<=0){el.textContent="ሳምንቱ ተጠናቅቋል";clearInterval(wkTimer);return}
+  const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),c=s%60;
+  el.textContent=d+" ቀን "+h+" ሰዓት "+m+" ደቂቃ "+c+" ሰከንድ"}
+function startWk(){clearInterval(wkTimer);if(!$("wkt"))return;wkTick();wkTimer=setInterval(wkTick,1000)}
+function wkHTML(d){
+  const top=d.top||[],me=d.me||{},md=["🥇","🥈","🥉"];
+  let h='<div class="wk">';
+  if(d.won)h+=`<div class="cg">🎉 እንኳን ደስ አለዎት!<br>የሳምንቱ ከፍተኛ ተጫዋች ራንክ አሸናፊ ሆነዋል<br><span style="color:var(--or)">#${d.won.rank} · ${d.won.games} ጨዋታ${d.won.prize>0?" · "+F(d.won.prize)+" ብር":""}</span></div>`;
+  h+=`<div class="me"><b>የእኔ ደረጃ</b>፦ ${me.rank?"#"+me.rank:"ገና ደረጃ አልያዙም"} · ${me.played||0} ጨዋታ${me.prize>0?" · ሽልማት "+pz(me.prize):""}<small>${d.active&&d.ends_ts?'ሳምንቱ የሚያልቀው በ <span id="wkt" data-end="'+d.ends_ts+'"></span>':'ሳምንታዊ ውድድር ገና አልተጀመረም'} · ብዙ በተጫወቱ ቁጥር ደረጃዎ ከፍ ይላል</small></div>`;
+  if(!top.length)h+='<p class="hint" style="padding:18px 0">'+(d.active?'በዚህ ሳምንት ማንም አልተጫወተም። የመጀመሪያው ይሁኑ!':'ሳምንታዊ ውድድር ገና አልተጀመረም። አስተዳዳሪው ሲጀምር እዚህ ይታያል።')+'</p>';
+  const pc=(x,c)=>x?`<div class="pc ${c}"><div class="md">${md[x.rank-1]}</div><div class="nm">${esc(x.name)}</div><div class="ph">${esc(x.phone)}</div><div class="gm">${x.games} ጨዋታ</div>${x.prize>0?`<div class="pr">${pz(x.prize)}</div>`:""}</div>`:"";
+  if(top.length)h+=`<div class="pod">${pc(top[1],"p2")}${pc(top[0],"p1")}${pc(top[2],"p3")}</div>`;
+  if(top.length>3)h+='<h3>4 — '+(top.length>=10?"10":top.length)+'</h3>'+top.slice(3).map(x=>`<div class="rk"><div class="no">${x.rank}</div><div class="in"><b>${esc(x.name)}</b><small>${esc(x.phone)}</small></div><div class="rt">${x.games} ጨዋታ${x.prize>0?`<b>${pz(x.prize)}</b>`:""}</div></div>`).join("");
+  const lw=d.last&&d.last.winners||[];
+  if(lw.length)h+='<h3>ያለፈው ሳምንት አሸናፊዎች</h3>'+lw.map(x=>`<div class="rk"><div class="no">${x.rank}</div><div class="in"><b>${esc(x.name)}</b><small>${x.games} ጨዋታ</small></div><div class="rt"><b>${pz(x.prize)}</b></div></div>`).join("");
+  return h+"</div>"}
+async function scoresPage(p){clearInterval(wkTimer);try{const d=await api("/api/leaderboard?period="+p),me=d.me||{},on=";background:var(--gr);color:var(--dk)";
+  const tabs=`<div class="row"><button class="gb" style="flex:1${p==="weekly"?on:""}" onclick="scoresPage('weekly')">ሳምንታዊ</button><button class="gb" style="flex:1${p==="daily"?on:""}" onclick="scoresPage('daily')">ዕለታዊ</button></div>`;
+  if(d.now)off=d.now-Date.now();
+  $("tabc").innerHTML=tabs+(p==="weekly"?wkHTML(d):`<div class="li"><span>የእኔ ደረጃ</span><span>${me.rank?"#"+me.rank:"—"} · ${me.played||0} ጨዋታ</span></div><p class="hint">የዛሬ ምርጥ 10 ተጫዋቾች</p>`+(d.top||[]).map((r,i)=>`<div class="li"><span>${i+1}. ${esc(r[0])}</span><span>${r[1]} ጨዋታ</span></div>`).join(""));
+  if(p==="weekly")startWk()}catch(e){toast(ERR[e]||e)}}
+async function histPage(){try{const me=await api("/api/me"),h=hrows(me);$("tabc").innerHTML=h||'<p class="hint">እስካሁን ታሪክ የለም።</p>'}catch(e){toast(ERR[e]||e)}}
+async function profPage(){try{const me=await api("/api/me");$("tabc").innerHTML=`<div class="li"><span>ስም</span><span>${esc(me.name)}</span></div><div class="li"><span>የቴሌግራም መታወቂያ</span><span>${me.id}</span></div><div class="li"><span>ስልክ</span><span>${esc(me.phone||"-")}</span></div>`}catch(e){toast(ERR[e]||e)}}
+async function toggleAuto(){const a=!S.auto;S.auto=a;drawGame();try{await api("/api/auto",{auto:a})}catch(e){S.auto=!a;drawGame();toast(ERR[e]||e)}}
+async function claim(){try{S=await api("/api/bingo",{});off=S.now-Date.now();render()}catch(e){toast(e==="no_bingo"?"❌ ገና ቢንጎ የለም":e==="round_over"?"ዙሩ ቀድሞ አብቅቷል":(ERR[e]||e))}}
+function cp(t,e){if(e)e.stopPropagation();const ok=()=>toast("✅ ተቀድቷል "+t,1);function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){}a.remove()}try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
+
+/* promo banner slider */
+(function(){const tr=$("pbt"),dt=$("pbd"),bn=$("pbn");if(!tr)return;const n=tr.children.length;let i=0,sx=null,t;
+for(let k=0;k<n;k++)dt.appendChild(document.createElement("i"));
+function go(x){i=(x+n)%n;tr.style.transform="translateX(-"+i*100+"%)";for(let k=0;k<n;k++)dt.children[k].className=k===i?"on":""}
+function st(){clearInterval(t);t=setInterval(()=>{if($("home").classList.contains("on"))go(i+1)},4000)}
+bn.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;clearInterval(t)},{passive:true});
+bn.addEventListener("touchend",e=>{if(sx!==null){const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>40)go(d<0?i+1:i-1)}sx=null;st()},{passive:true});
+go(0);st()})();
+/* AUTO-UPDATE: every time the game opens it checks the server for a newer version and reloads itself once.
+   When you publish a new index.html, change this BUILD text (e.g. 20261013a) so players pick it up. */
+const BUILD="20261208a";
+(function(){try{fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="([^"]+)"/);
+  if(m&&m[1]!==BUILD&&new URLSearchParams(location.search).get("v")!==m[1])location.replace(location.pathname+"?v="+m[1]+location.hash)}).catch(()=>{})}catch(e){}})();
+buildBoard();
+boot();
+</script></body></html>
