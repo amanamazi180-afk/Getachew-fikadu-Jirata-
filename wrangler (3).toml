@@ -1,0 +1,8 @@
+name = "lottery"
+main = "worker.js"
+compatibility_date = "2024-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lottery"
+database_id = "PASTE-NEW-DATABASE-ID-HERE"
