@@ -1,0 +1,12 @@
+name = "getachew-fikadu-jirata"
+main = "lottery-worker.js"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "getachew-db"
+database_id = "c0c763cd-0864-4c00-810c-d76870261ec7"
+
+[vars]
+WEBAPP_URL = "https://amanamazi180-afk.github.io/Getachew-fikadu-Jirata-/lottery.html"
+ADMIN_ID = "8985319972"
