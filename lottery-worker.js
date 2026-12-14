@@ -25,6 +25,17 @@ const say = (env, chat_id, text, extra = {}) => tg(env, "sendMessage", { chat_id
 const current = env => env.DB.prepare("SELECT * FROM lt_lotteries ORDER BY id DESC LIMIT 1").first();
 const isOpen = (l, taken) => l && l.status === "open" && now() < l.close_at && taken < l.total;
 
+const askPhone = (env, chat) => say(env, chat,
+  "Please share your phone number to continue. Tap the button below.", {
+    reply_markup: { keyboard: [[{ text: "Share my phone number", request_contact: true }]],
+      resize_keyboard: true, one_time_keyboard: true } });
+
+const playButton = async (env, chat) => {
+  const l = await current(env);
+  return say(env, chat, l ? `Win a ${l.title}. Tap the button to pick your numbers.` : "Welcome.", {
+    reply_markup: { inline_keyboard: [[{ text: "Play now", web_app: { url: env.WEBAPP_URL } }]] } });
+};
+
 async function auth(req, env) {
   const u = await verify(req.headers.get("x-init-data"), env.BOT_TOKEN);
   if (!u) return null;
@@ -34,9 +45,15 @@ async function auth(req, env) {
   return u;
 }
 
+const hasPhone = async (env, id) => {
+  const r = await env.DB.prepare("SELECT phone FROM lt_users WHERE tg_id=?").bind(id).first();
+  return !!(r && r.phone);
+};
+
 async function state(req, env) {
   const u = await auth(req, env);
   if (!u) return J({ error: "Open this page from the bot" }, 401);
+  if (!(await hasPhone(env, u.id))) return J({ error: "Please share your phone number in the bot first. Send /start." }, 403);
   const l = await current(env);
   if (!l) return J({ error: "No lottery yet" }, 404);
   const { results } = await env.DB.prepare("SELECT number FROM lt_tickets WHERE lottery_id=?").bind(l.id).all();
@@ -50,6 +67,7 @@ async function state(req, env) {
 async function buy(req, env) {
   const u = await auth(req, env);
   if (!u) return J({ error: "Open this page from the bot" }, 401);
+  if (!(await hasPhone(env, u.id))) return J({ error: "Please share your phone number in the bot first. Send /start." }, 403);
   const l = await current(env);
   const { numbers } = await req.json();
   if (!l || l.status !== "open" || now() >= l.close_at) return J({ error: "This lottery is closed" }, 400);
@@ -80,6 +98,7 @@ async function buy(req, env) {
 async function deposit(req, env) {
   const u = await auth(req, env);
   if (!u) return J({ error: "Open this page from the bot" }, 401);
+  if (!(await hasPhone(env, u.id))) return J({ error: "Please share your phone number in the bot first. Send /start." }, 403);
   const { amount, method, ref } = await req.json();
   const a = await env.DB.prepare("SELECT method FROM lt_accounts WHERE method=?").bind(method).first();
   if (!a) return J({ error: "Unknown payment method" }, 400);
@@ -91,14 +110,15 @@ async function deposit(req, env) {
       .bind(u.id, amount, method, ref.trim(), now()).run();
   } catch (e) { return J({ error: "This reference was already used" }, 409); }
   const id = r.meta.last_row_id;
+  const ph = await env.DB.prepare("SELECT phone FROM lt_users WHERE tg_id=?").bind(u.id).first();
   await say(env, env.ADMIN_ID,
-    `Deposit #${id}: ${amount.toLocaleString()} Birr via ${method}\nRef: ${ref.trim()}\nFrom: ${u.first_name} (${u.id})\n/approve ${id}   /reject ${id}`);
+    `Deposit #${id}: ${amount.toLocaleString()} Birr via ${method}\nRef: ${ref.trim()}\nFrom: ${u.first_name} (${u.id}) ${ph && ph.phone ? ph.phone : ""}\n/approve ${id}   /reject ${id}`);
   return J({ ok: true, id });
 }
 
 async function draw(env, l) {
   const { results } = await env.DB.prepare(
-    "SELECT t.number,t.tg_id,u.name FROM lt_tickets t LEFT JOIN lt_users u ON u.tg_id=t.tg_id WHERE t.lottery_id=?")
+    "SELECT t.number,t.tg_id,u.name,u.phone FROM lt_tickets t LEFT JOIN lt_users u ON u.tg_id=t.tg_id WHERE t.lottery_id=?")
     .bind(l.id).all();
   if (!results.length) return null;
   const b = new Uint32Array(1); crypto.getRandomValues(b);
@@ -151,7 +171,7 @@ async function admin(env, chat, t) {
     if (!l || l.status === "drawn") return say(env, chat, "Nothing to draw.");
     const w = await draw(env, l);
     if (!w) return say(env, chat, "No tickets sold.");
-    await say(env, chat, `Winner: #${w.number} (${w.name}, id ${w.tg_id})`);
+    await say(env, chat, `Winner: #${w.number} (${w.name}, id ${w.tg_id}, phone ${w.phone || "-"})`);
     return say(env, w.tg_id, `Congratulations! Ticket #${w.number} won the ${l.title}.`);
   }
   if (cmd === "/stats") {
@@ -163,12 +183,28 @@ async function admin(env, chat, t) {
 
 async function webhook(req, env) {
   const u = await req.json();
-  const m = u.message; if (!m || !m.text) return J({ ok: true });
-  const chat = m.chat.id, t = m.text.trim();
+  const m = u.message; if (!m) return J({ ok: true });
+  const chat = m.chat.id;
+
+  // the player pressed the share-phone button
+  if (m.contact) {
+    if (m.contact.user_id !== m.from.id) {
+      await say(env, chat, "Please share your own phone number using the button.");
+      return J({ ok: true });
+    }
+    await env.DB.prepare(
+      "INSERT INTO lt_users(tg_id,name,balance,phone,created_at) VALUES(?,?,0,?,?) ON CONFLICT(tg_id) DO UPDATE SET phone=excluded.phone")
+      .bind(chat, m.from.first_name || "", m.contact.phone_number, now()).run();
+    await say(env, chat, "Thank you! Your phone number is saved.", { reply_markup: { remove_keyboard: true } });
+    await playButton(env, chat);
+    return J({ ok: true });
+  }
+
+  if (!m.text) return J({ ok: true });
+  const t = m.text.trim();
   if (t.startsWith("/start")) {
-    const l = await current(env);
-    await say(env, chat, l ? `Win a ${l.title}. Tap the button to pick your numbers.` : "Welcome.", {
-      reply_markup: { inline_keyboard: [[{ text: "Play now", web_app: { url: env.WEBAPP_URL } }]] } });
+    if (!(await hasPhone(env, chat))) await askPhone(env, chat);
+    else await playButton(env, chat);
   } else if (t === "/wallet") {
     const b = await env.DB.prepare("SELECT balance FROM lt_users WHERE tg_id=?").bind(chat).first();
     await say(env, chat, `Balance: ${(b ? b.balance : 0).toLocaleString()} Birr`);
