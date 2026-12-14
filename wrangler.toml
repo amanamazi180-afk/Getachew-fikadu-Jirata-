@@ -1,11 +1,11 @@
-name = "ambesa-bingo"
+name = "getachew-fikadu-jirata"
 main = "lottery-worker.js"
 compatibility_date = "2026-01-01"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "ambesa-bingo"
-database_id = "84e0cb40-7d4b-4434-8ce2-67a3cae2f31d"
+database_name = "getachew-fikadu-jirata"
+database_id = "e0a465e5-d423-48f7-b4da-e8bef002a9ba"
 
 [vars]
 WEBAPP_URL = "https://amanamazi180-afk.github.io/Getachew-fikadu-Jirata-/lottery.html"
