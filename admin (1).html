@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050505;--card:#111113;--card2:#18181b;--line:#27272a;--tx:#fafafa;--mu:#a1a1aa;--gold:#fbbf24;--gold2:#f59e0b;--gr:#10b981;--rd:#f87171}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 Inter,system-ui,sans-serif;padding-bottom:40px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;font-size:23px}
+header b{font-size:21px;color:var(--gold)}
+.tabs{display:flex;gap:8px;padding:14px 16px 4px}.tabs button{flex:1;padding:12px;border-radius:14px;background:var(--card2);color:var(--mu);font-weight:700}
+.tabs button.on{background:#fbbf2420;color:var(--gold);border:1px solid #fbbf2455}
+main{padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px}
+.top{display:flex;gap:12px;align-items:center}.th{width:72px;height:72px;border-radius:16px;background:#1c1c20 center/cover;flex:none}
+.top h3{font-size:20px}.top p{color:var(--mu);font-size:14px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.st div{background:var(--card2);border-radius:14px;padding:10px;text-align:center}.st b{display:block;font-size:20px;color:var(--gold)}.st small{color:var(--mu);font-size:12px}
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:800;padding:13px 18px;border-radius:14px}
+.dk{background:var(--card2);color:var(--tx)}.rd{background:#7f1d1d55;color:var(--rd)}.gr{background:#064e3b;color:#fff}
+.bt{display:flex;gap:10px}.bt .btn{flex:1}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:#10b98133;color:#34d399}.pill.c{background:#7f1d1d55;color:var(--rd)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row small{color:var(--mu);display:block}
+label{display:block;color:var(--mu);margin:12px 0 6px;font-size:14px}
+input[type=text],input[type=number],input[type=search]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px}
+#md{position:fixed;inset:0;z-index:20;display:none;background:#000a;align-items:flex-end}#md.on{display:flex}
+.sh{background:var(--card);width:100%;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.sh h3{font-size:24px;margin-bottom:6px}
+.up{display:block;border:2px dashed #52525b;border-radius:18px;padding:18px;text-align:center;color:var(--mu);margin:0}
+.pv{width:100%;height:150px;border-radius:16px;background:#1c1c20 center/cover;margin-top:10px}
+.err{color:var(--rd);margin-top:10px}.em{text-align:center;color:var(--mu);padding:30px}
+</style></head><body>
+<header><div class="logo">🛠️</div><b>Admin</b></header>
+<div class="tabs" id="tabs"></div><main id="app"></main>
+<div id="md" onclick="if(event.target==this)cl()"><div class="sh" id="sh"></div></div>
+<script>
+const API="https://getachew-fikadu-jirata.munaamazi18.workers.dev",TG=window.Telegram&&Telegram.WebApp;
+if(TG){TG.ready();TG.expand()}
+const $=s=>document.querySelector(s),fm=n=>Number(n).toLocaleString();
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const HD=()=>({"x-init-data":TG?TG.initData:"","content-type":"application/json"});
+const A={tab:"lots",lots:[],accounts:[],users:[],q:"",img:""};
+async function post(p,b){const r=await fetch(API+"/api/admin"+p,{method:"POST",headers:HD(),body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||"Something went wrong");return j}
+async function load(){
+ const r=await fetch(API+"/api/admin/overview",{headers:HD()}),j=await r.json();
+ if(!r.ok){$("#app").innerHTML=`<div class="em">🔒<br>${esc(j.error||"Open this page from the bot")}</div>`;return}
+ Object.assign(A,j);draw();
+}
+function draw(){
+ $("#tabs").innerHTML=[["lots","Lotteries"],["acc","Accounts"],["usr","Users"]].map(([k,n])=>`<button class="${A.tab==k?"on":""}" onclick="A.tab='${k}';draw()">${n}</button>`).join("");
+ const a=$("#app");
+ if(A.tab=="lots")a.innerHTML=`<button class="btn" style="width:100%;margin-bottom:14px" onclick="lotForm()">+ Add lottery</button>`+(A.lots.length?A.lots.map(l=>`<div class="card"><div class="top"><div class="th" style="background-image:url('${esc(l.image)}')"></div><div style="flex:1"><div class="row"><h3>${esc(l.title)}</h3><span class="pill ${l.status=="open"?"":"c"}">${l.status}</span></div><p>${esc(l.sub)}</p><p>${fm(l.price)} Birr per ticket</p></div></div>
+ <div class="st"><div><b>${l.buyers}</b><small>People</small></div><div><b>${l.sold}/${l.total}</b><small>Tickets</small></div><div><b>${fm(l.revenue)}</b><small>Birr in</small></div></div>
+ ${l.pending?`<p style="color:var(--gold);margin-bottom:10px">${l.pending} pending order${l.pending>1?"s":""} (approve in the bot chat)</p>`:""}
+ <div class="bt"><button class="btn dk" onclick="lotForm(${l.id})">Edit</button><button class="btn ${l.status=="open"?"rd":"gr"}" onclick="toggle(${l.id})">${l.status=="open"?"Close":"Reopen"}</button></div></div>`).join(""):`<div class="em">No lotteries yet. Add the first one.</div>`);
+ if(A.tab=="acc")a.innerHTML=`<button class="btn" style="width:100%;margin-bottom:14px" onclick="accForm()">+ Add account</button>`+A.accounts.map((x,i)=>`<div class="card"><div class="row"><div><b>${esc(x.method)}</b><small>${esc(x.holder)}</small><b style="color:var(--gold)">${esc(x.number)}</b></div><div><button class="btn dk" onclick="accForm(${i})">Edit</button></div></div></div>`).join("");
+ if(A.tab=="usr"){
+  const q=A.q.toLowerCase(),u=A.users.filter(x=>!q||[x.name,x.phone,x.tg_id].join(" ").toLowerCase().includes(q));
+  a.innerHTML=`<input type="search" id="sq" placeholder="Search name, phone or ID" value="${esc(A.q)}" oninput="A.q=this.value;usr()"><div id="ul" style="margin-top:14px"></div>`;usr();
+ }
+}
+function usr(){
+ const q=A.q.toLowerCase(),u=A.users.filter(x=>!q||[x.name,x.phone,x.tg_id].join(" ").toLowerCase().includes(q));
+ $("#ul").innerHTML=u.length?u.map(x=>`<div class="card"><div class="row"><div><b>${esc(x.name||"-")}</b> ${x.banned?'<span class="pill c">banned</span>':""}<small>${esc(x.phone||"no phone")} · ${x.tg_id}</small></div><button class="btn ${x.banned?"gr":"rd"}" onclick="ban(${x.tg_id},${x.banned?0:1})">${x.banned?"Unban":"Ban"}</button></div></div>`).join(""):`<div class="em">No users found</div>`;
+}
+async function ban(id,b){if(b&&!confirm("Block this user from buying tickets?"))return;await post("/ban",{tg_id:id,ban:!!b});await load()}
+function op(h){$("#sh").innerHTML=h;$("#md").classList.add("on")}function cl(){$("#md").classList.remove("on")}
+function lotForm(id){
+ const l=A.lots.find(x=>x.id==id)||{};A.img="";A.eid=id||0;
+ op(`<h3>${id?"Edit lottery":"Add lottery"}</h3>
+ <label>Title</label><input type="text" id="f1" value="${esc(l.title)}" placeholder="16 Gech Mekina Ekub">
+ <label>Car model text</label><input type="text" id="f2" value="${esc(l.sub)}" placeholder="BYD SEALION 06">
+ <label>Ticket price (Birr)</label><input type="number" id="f3" value="${l.price||""}" inputmode="numeric">
+ <label>Number of tickets</label><input type="number" id="f4" value="${l.total||""}" inputmode="numeric">
+ <label>${id?"Hours open from now (leave empty to keep the end time)":"Hours open"}</label><input type="number" id="f5" inputmode="numeric" placeholder="168">
+ <label>Photo</label><label class="up" for="f6">📷 Choose a photo from your phone</label><input type="file" id="f6" accept="image/*" hidden onchange="pic(this.files[0])"><div class="pv" id="pv" style="${l.image?`background-image:url('${esc(l.image)}')`:"display:none"}"></div>
+ <div class="err" id="er"></div><div class="bt" style="margin-top:16px"><button class="btn dk" onclick="cl()">Cancel</button><button class="btn" onclick="saveLot()">Save</button></div>`);
+}
+function pic(f){
+ if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{
+  const s=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+  A.img=c.toDataURL("image/jpeg",.75);const p=$("#pv");p.style.display="block";p.style.backgroundImage=`url('${A.img}')`};i.src=r.result};r.readAsDataURL(f);
+}
+async function saveLot(){
+ try{await post("/lottery",{id:A.eid,title:$("#f1").value,sub:$("#f2").value,price:$("#f3").value,total:$("#f4").value,hours:$("#f5").value,image:A.img});cl();await load()}catch(e){$("#er").textContent=e.message}
+}
+async function toggle(id){const l=A.lots.find(x=>x.id==id);await post("/lottery",{id,title:l.title,sub:l.sub,price:l.price,total:l.total,status:l.status=="open"?"closed":"open"});await load()}
+function accForm(i){
+ const x=A.accounts[i]||{};
+ op(`<h3>${x.method?"Edit account":"Add account"}</h3><label>Bank or wallet name</label><input type="text" id="a1" value="${esc(x.method)}" ${x.method?"readonly":""} placeholder="Telebirr">
+ <label>Account number</label><input type="text" id="a2" value="${esc(x.number)}"><label>Account holder</label><input type="text" id="a3" value="${esc(x.holder)}">
+ <div class="err" id="er"></div><div class="bt" style="margin-top:16px">${x.method?`<button class="btn rd" onclick="delAcc(${i})">Delete</button>`:`<button class="btn dk" onclick="cl()">Cancel</button>`}<button class="btn" onclick="saveAcc()">Save</button></div>`);
+}
+async function saveAcc(){try{await post("/account",{method:$("#a1").value,number:$("#a2").value,holder:$("#a3").value});cl();await load()}catch(e){$("#er").textContent=e.message}}
+async function delAcc(i){if(!confirm("Delete this account?"))return;await post("/account",{method:A.accounts[i].method,del:1});cl();await load()}
+load();
+</script></body></html>
