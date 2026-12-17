@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Getachew Fikadu</title>
+<link rel="preconnect" href="https://getachew-fikadu-jirata.munaamazi18.workers.dev" crossorigin>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#050505;--card:#111113;--card2:#18181b;--line:#27272a;--tx:#fafafa;--mu:#a1a1aa;--gold:#fbbf24;--gold2:#f59e0b;--gr:#10b981}
+[data-theme=light]{--bg:#f6f4ee;--card:#fff;--card2:#f1efe8;--line:#e2dfd4;--tx:#18181b;--mu:#6b6b72}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 Inter,system-ui,sans-serif;padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}button:disabled{opacity:.4}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo,.ib{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none}
+.logo{background:linear-gradient(135deg,var(--gold),var(--gold2));font-size:24px}
+.brand{font-weight:800;color:var(--gold);line-height:1.05;font-size:20px;flex:1}
+select,.ib{background:var(--card2);border:1px solid var(--line);border-radius:13px}select{height:46px;padding:0 8px}
+main{padding:16px}h2{font-size:27px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;margin-bottom:18px}
+.feat{background:linear-gradient(180deg,#07503a,#031a12);border-color:#0b5d44}
+.img{height:240px;background:#1c1c20 center/cover;position:relative}
+.tag,.cnt,.stars{position:absolute;top:14px;padding:8px 14px;border-radius:14px;font-weight:800}
+.tag{left:14px;background:#27272acc;color:var(--gold)}.tag.nw{color:#34d399}.cnt,.stars{right:14px;color:var(--gold)}.cnt{background:#27272acc}
+.pad{padding:20px}.sub{color:#4ade80;font-weight:600;margin:2px 0 12px}
+.mu{color:var(--mu)}
+.tb{display:flex;gap:8px;margin:8px 0 14px}.tb div{flex:1;background:#0006;border:1px solid var(--line);border-radius:14px;text-align:center;padding:9px 0}.tb b{display:block;font-size:27px;color:var(--gold)}.tb small{color:var(--mu)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mu);margin:6px 0}
+.bar{height:8px;border-radius:8px;background:#8883;overflow:hidden}.bar i{display:block;height:100%;background:var(--gr)}
+.btn{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:800;padding:15px 20px;border-radius:18px}
+.dk{background:var(--card2);color:var(--tx)}.wide{width:100%;margin:12px 0}
+.pick{background:#2a220c;color:var(--gold);border:2px solid #78530c}
+.n{background:#000;color:var(--gold);border-radius:50%;padding:3px 11px;margin-right:10px}
+.price b{color:var(--gold);display:block;font-size:21px}
+.chips{display:flex;gap:10px;overflow-x:auto;margin-bottom:22px}.chips button{background:var(--card);border:1px solid var(--line);padding:13px 22px;border-radius:30px;font-weight:700;white-space:nowrap}.chips .on{background:var(--gold);color:#000}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:26px;display:flex;justify-content:space-around;padding:8px;z-index:6}
+nav button{background:none;color:var(--mu);padding:8px 22px;border-radius:18px;font-weight:600}nav button.on{background:#fbbf2420;color:var(--gold)}nav span{display:block;font-size:22px}
+#md{position:fixed;inset:0;z-index:20;display:none;background:#000a;align-items:flex-end}#md.on{display:flex}
+#sh{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 16px 30px}#sh.full{max-height:100vh;height:100%;border-radius:0;padding-top:0}
+.hero{height:340px;margin:0 -16px 18px;background:#1c1c20 center/cover;border-radius:0 0 30px 30px;position:relative}.hero .x{position:absolute;top:14px;right:14px}.hero .cnt{top:auto;bottom:16px}
+.x{width:46px;height:46px;border-radius:14px;background:#7f1d1dcc;color:#fff}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.q{display:flex;align-items:center;gap:14px}.q button{width:48px;height:48px;border-radius:14px;font-size:24px;background:var(--card2)}.q .pl{background:var(--gold);color:#000}
+.chip{display:inline-block;background:var(--gold);color:#000;font-weight:800;padding:6px 12px;border-radius:10px;margin:3px}
+.two{display:flex;gap:12px}.two .btn{flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-height:52vh;overflow:auto;margin:12px 0}
+.grid button{height:48px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-weight:700;content-visibility:auto}
+.grid .s{background:#4a1a1a;color:#f87171;text-decoration:line-through}#ts{position:fixed;top:20px;left:20px;right:20px;z-index:40;background:#b91c1c;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:700;display:none}#ts.on{display:block}.grid .p{background:#78530c66;color:var(--gold)}.grid .c{background:var(--gr);color:#fff}
+label{display:block;color:var(--mu);margin:12px 0 6px}
+input:not([type=file]){width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.em{text-align:center;color:var(--mu);padding:40px 10px}.err{color:#f87171;margin:8px 0}
+</style></head><body>
+<header><div class="logo">🏆</div><div class="brand">Getachew<br>Fikadu</div>
+<select id="lg" onchange="setLang(this.value)"><option value="am">Amharic</option><option value="en">English</option><option value="om">Oromo</option></select>
+<button class="ib" onclick="winners()">🔔</button><button class="ib" onclick="theme()">☀️</button></header>
+<main id="app"></main><nav id="nv"></nav>
+<div id="md" onclick="if(event.target==this)closeM()"><div id="sh"></div></div>
+<script>
+const API="https://getachew-fikadu-jirata.munaamazi18.workers.dev",TG=window.Telegram&&Telegram.WebApp;
+if(TG){TG.ready();TG.expand()}
+const K="home,tickets,profile,all,pop,new,active,avail,time,buy,sold,filled,left,ticket,entered,search,phone,my,feat,days,hrs,min,sec,part,price,choose,quick".split(",");
+const words=s=>Object.fromEntries(s.split("|").map((v,i)=>[K[i],v]));
+const T={am:words("Home|ቲኬቶች|መገለጫ|ሁሉም|ተወዳጅ|አዲስ|በመካሄድ ላይ ያሉ ዕጣዎች|ያሉ|የቀረ ጊዜ|ቲኬት ይግዙ|የተሸጡ|የተሞላ|የቀሩ ቲኬቶች|ቲኬት|ተመዝግቧል|ፈልግ|ስልክ ቁጥር|የእኔ ቲኬቶች|ተመራጭ|ቀናት|ሰዓት|ደቂቃ|ሰከንድ|ተሳታፊዎች|የቲኬት ዋጋ|የዕድል ቁጥሮችዎን ይምረጡ|ፈጣን ምርጫ"),
+en:words("Home|Tickets|Profile|All|Popular|New|Active lotteries|available|Time remaining|Buy ticket|sold|filled|tickets remaining|Ticket|Entered|Search|Phone number|My tickets|Featured|Days|Hours|Min|Sec|Participants|Ticket price|Choose your lucky numbers|Quick pick"),
+om:words("Mana|Tikeetii|Eenyummaa|Hunda|Beekamaa|Haaraa|Carraawwan banaa|jiru|Yeroo hafe|Tikeetii bitadhu|gurgurame|guutame|tikeetiin hafe|Tikeetii|Hirmaatan|Barbaadi|Lakkoofsa bilbilaa|Tikeetii koo|Filatamaa|Guyyaa|Sa'a|Daqiiqaa|Sekondii|Hirmaattota|Gatii tikeetii|Lakkoofsa carraa keessan filadhaa|Filannoo saffisaa")};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const ql=new URLSearchParams(location.search).get("lang");
+const S={lots:[],me:{phone:""},lang:T[ql]?ql:"am",view:"home",filter:"all"};
+const $=s=>document.querySelector(s),t=k=>T[S.lang][k],fm=n=>Number(n).toLocaleString();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const H=()=>({"x-init-data":TG?TG.initData:""});
+const get=async p=>{const r=await fetch(API+"/api"+p,{headers:H()});if(!r.ok)throw 0;return r.json()};
+const bg=l=>l.image?`style="background-image:url('${esc(l.image)}')"`:"";
+const pad=(n,l)=>String(n).padStart(Math.max(3,String(l.total).length),"0");
+const left=c=>Math.max(0,c-Math.floor(Date.now()/1000));
+const cd=c=>{const s=left(c);return[s/86400,s%86400/3600,s%3600/60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0"))};
+const ct=c=>{const[d,h,m,s]=cd(c);return"🕒 "+ +d+"d "+h+":"+m+":"+s};
+const tb=c=>`<div class="tb" data-c="${c}">${cd(c).map((v,i)=>`<div><b>${v}</b><small>${t(["days","hrs","min","sec"][i])}</small></div>`).join("")}</div>`;
+setInterval(()=>{document.querySelectorAll(".tp").forEach(e=>e.textContent=ct(+e.dataset.c));document.querySelectorAll(".tb").forEach(e=>{const v=cd(+e.dataset.c);e.querySelectorAll("b").forEach((b,i)=>b.textContent=v[i])})},1000);
+function theme(){const d=document.documentElement;d.dataset.theme=d.dataset.theme=="light"?"":"light"}
+function setLang(v){S.lang=v;draw()}
+function nav(v){S.view=v;draw();scrollTo(0,0)}
+function progress(l){const p=Math.round(l.sold/l.total*100);return`<div class="row"><span>${fm(l.sold)} ${t("sold")}</span><b style="color:var(--gold2)">${p}% ${t("filled")}</b></div><div class="bar"><i style="width:${p}%"></i></div><div class="row">${fm(l.total-l.sold)} ${t("left")}</div>`}
+function draw(){
+ $("#lg").value=S.lang;
+ $("#nv").innerHTML=[["home","🏠"],["tickets","🎟️"],["profile","👤"]].map(([v,i])=>`<button class="${S.view==v?"on":""}" onclick="nav('${v}')"><span>${i}</span>${t(v)}</button>`).join("");
+ const a=$("#app");
+ if(S.view=="tickets"){a.innerHTML=`<h2>${t("my")}</h2><label>${t("phone")}</label><input id="ph" type="tel" value="${esc(S.tq||S.me.phone)}"><button class="btn wide" onclick="findT()">${t("search")}</button><div id="tr"></div>`;findT();return}
+ if(S.view=="profile"){a.innerHTML=`<div class="box">📞 ${t("phone")}<h2>${esc(S.me.phone||"-")}</h2></div>`;return}
+ if(!S.lots.length){a.innerHTML=`<div class="em">🎟️<br>No lotteries yet</div>`;return}
+ const[f,...r]=S.lots,L=S.filter=="pop"?r.slice().sort((x,y)=>y.sold-x.sold):S.filter=="new"?r.slice().sort((x,y)=>y.id-x.id):r;
+ a.innerHTML=`<div class="card feat"><div class="img" ${bg(f)}><span class="tag">🔥 ${t("feat")}</span><span class="stars">★★★★★</span></div><div class="pad"><h2>${esc(f.title)}</h2><div class="sub">${esc(f.sub)}</div><div class="mu">${t("time")}</div>${tb(f.close_at)}${progress(f)}<div class="row"><div>👥 ${t("part")}<h2 style="color:var(--tx)">${fm(f.sold)}</h2></div><button class="btn" onclick="openBuy(${f.id})">${t("buy")}</button></div></div></div>
+ <div class="chips">${["all","pop","new"].map(k=>`<button class="${S.filter==k?"on":""}" onclick="S.filter='${k}';draw()">${t(k)}</button>`).join("")}</div>
+ <div class="row"><h2 style="color:var(--tx);font-size:22px">${t("active")}</h2><span>${L.length} ${t("avail")}</span></div>`+
+ L.map(l=>`<div class="card"><div class="img" ${bg(l)}><span class="tag ${left(l.close_at)<259200?"":"nw"}">${left(l.close_at)<259200?"ENDING SOON":"NEW"}</span><span class="cnt tp" data-c="${l.close_at}">${ct(l.close_at)}</span></div><div class="pad"><h2>${esc(l.title)}</h2><div class="mu">${esc(l.sub)}</div>${progress(l)}<div class="row"><div class="price">${t("ticket")}<b>${fm(l.price)} Birr</b></div><div>${t("entered")}<h2 style="color:var(--tx);font-size:21px">${fm(l.sold)}</h2></div><button class="btn" onclick="openBuy(${l.id})">${t("buy")} ›</button></div></div></div>`).join("");
+}
+async function findT(){
+ const p=$("#ph").value;S.tq=p;let r=[];
+ try{if(p)r=await get("/tickets?phone="+encodeURIComponent(p))}catch(e){}
+ const box=$("#tr");if(box)box.innerHTML=r.length?r.map(o=>`<div class="box"><b>${esc(o.title)}</b><div>${o.nums.split(",").map(n=>`<span class="chip">#${n}</span>`).join("")}</div><div class="row"><span>${fm(o.amount)} Birr</span><b>${esc(o.status)}</b></div></div>`).join(""):`<div class="em">🎟️<br>No tickets found</div>`;
+}
+function openM(h,full){$("#sh").className=full?"full":"";$("#sh").innerHTML=h;$("#md").classList.add("on")}
+function closeM(){P=null;$("#md").classList.remove("on")}
+const head=h=>`<div class="row"><h2 style="color:var(--tx)">${h}</h2><button class="x" onclick="closeM()">✕</button></div>`;
+async function winners(){
+ let w=[];try{w=await get("/winners")}catch(e){}
+ openM(head("🏆 Winners")+(w.length?w.map(x=>`<div class="box"><b>${esc(x.name)}</b> ${esc(x.phone)}<div class="sub">${esc(x.title)} #${x.number}</div>${esc(x.prize)}</div>`).join(""):`<div class="em">No winners yet</div>`));
+}
+let D,P,busy=false;const TK={};
+const taken=async id=>TK[id]=Object.fromEntries((await get("/taken?id="+id)).map(x=>[x.n,x.s]));
+const isT=n=>L2("ቁጥር "+n+" ተይዟል","Number "+n+" is taken");const L2=(a,e)=>S.lang=="am"?a:e;
+function toast(m){let e=$("#ts");if(!e){e=document.createElement("div");e.id="ts";document.body.append(e)}e.textContent=m;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2000)}
+async function sync(){
+ if(!D||!$("#md.on"))return;const d=D;
+ try{d.tk=await taken(d.l.id)}catch(e){return}
+ if(D!==d)return;d.ready=true;
+ const lost=d.nums.filter(n=>d.tk[n]),g=$(".grid");
+ if(g)Object.keys(d.tk).forEach(n=>mark(g.children[n-1],d.tk[n]));
+ if(!lost.length||(P&&P.step))return;
+ d.nums=d.nums.filter(n=>!d.tk[n]);toast(isT(lost.join(", ")));
+ if(g)$("#ct").textContent=d.nums.length;else if($(".hero"))detail();
+}
+function mark(el,s){el.className=s=="pending"?"p":"s"}
+setInterval(sync,4000);
+function openBuy(id){
+ const l=S.lots.find(x=>x.id==id);P=null;D={l,qty:1,nums:[],tk:TK[id]||{},ready:!!TK[id]};detail();sync();
+}
+function detail(){
+ const{l,qty,nums}=D,dis=left(l.close_at)?"":"disabled";
+ openM(`<div class="hero" ${bg(l)}><button class="x" onclick="closeM()">✕</button><span class="cnt">★★★★★ 5.0</span></div><h2>${esc(l.title)}</h2><div class="sub">${esc(l.sub)}</div>
+ <div class="box">🔥 ${t("time")}${tb(l.close_at)}</div>
+ <div class="box"><div class="row"><div class="price">${t("price")}<b>${fm(l.price)} Birr</b></div><div class="q"><button onclick="qty(-1)">−</button><b>${qty}</b><button class="pl" onclick="qty(1)">+</button></div></div>
+ <div>${nums.map(n=>`<span class="chip">${pad(n,l)}</span>`).join("")}</div>
+ <button class="btn pick wide" onclick="grid()" ${dis}><span class="n">${nums.length}</span>${t("choose")}</button>
+ <div class="two"><button class="btn" onclick="quick()" ${dis}>⚡ ${t("quick")}</button><button class="btn dk" onclick="go()" ${!dis&&nums.length==qty?"":"disabled"}>Select</button></div></div>`,true);
+}
+function qty(d){D.qty=Math.max(1,Math.min(20,D.qty+d));D.nums=D.nums.slice(0,D.qty);detail()}
+function quick(){
+ if(!D.ready){toast(L2("እባክዎ ትንሽ ይጠብቁ","Loading, try again"));return sync()}
+ const free=[];for(let n=1;n<=D.l.total;n++)if(!D.tk[n]&&!D.nums.includes(n))free.push(n);
+ while(D.nums.length<D.qty&&free.length)D.nums.push(free.splice(Math.floor(Math.random()*free.length),1)[0]);detail();
+}
+function grid(){
+ const{l,nums,tk}=D;let h="";
+ for(let n=1;n<=l.total;n++){const s=tk[n];h+=`<button class="${nums.includes(n)?"c":s=="pending"?"p":s?"s":""}" onclick="pick(${n},this)">${pad(n,l)}</button>`}
+ openM(head(t("choose"))+`<div class="grid">${h}</div><button class="btn wide" onclick="detail()"><span class="n" id="ct">${nums.length}</span>Done</button>`);
+}
+function pick(n,el){
+ const a=D.nums,i=a.indexOf(n),g=el.parentNode;
+ if(D.tk[n])return toast(isT(n));
+ if(i>-1){a.splice(i,1);el.classList.remove("c")}
+ else if(a.length<D.qty){a.push(n);el.classList.add("c")}
+ else if(D.qty==1){g.children[a[0]-1].classList.remove("c");a[0]=n;el.classList.add("c")}
+ $("#ct").textContent=a.length;
+}
+function go(){P={step:1,name:"",phone:S.me.phone||"",txid:"",sender:"",file:null,acc:null,err:""};step()}
+async function step(){
+ const{l,nums}=D,total=fm(nums.length*l.price)+" Birr";let b="";
+ if(P.step==1)b=`<div class="box"><b>${esc(l.title)}</b><h2>${total}</h2>${nums.map(n=>`<span class="chip">#${n}</span>`).join("")}</div><label>Full name</label><input id="nm" value="${esc(P.name)}"><label>${t("phone")}</label><input type="tel" id="pn" value="${esc(P.phone)}">`;
+ if(P.step==2){
+  try{P.acc=P.acc||await get("/accounts")}catch(e){P.err="Network problem. Go back and try again."}
+  b=`<p>Send <b>${total}</b> by Telebirr</p>`+(P.acc||[]).map(a=>`<div class="box"><b>${esc(a.method)}</b> ${esc(a.holder)}<h2>${esc(a.number)}</h2></div>`).join("")+
+  `<label>Payment receipt photo ${P.file?"✓ "+esc(P.file.name):""}</label><input type="file" accept="image/*" onchange="sv();P.file=this.files[0];step()"><label>Or transaction ID</label><input id="tx" value="${esc(P.txid)}"><label>Sender phone (optional)</label><input id="sd" value="${esc(P.sender)}">`;
+ }
+ if(P.step==3)b=`<div class="box"><b>${esc(l.title)}</b><div>${nums.map(n=>`<span class="chip">#${n}</span>`).join("")}</div><p>${esc(P.name)} · ${esc(P.phone)}</p><p>${P.file?"Receipt photo ✓":"Transaction ID: "+esc(P.txid)}</p><h2>${total}</h2></div>`;
+ openM(head("Step "+P.step+" of 3")+b+`<div class="err">${esc(P.err)}</div><div class="two">${P.step>1?`<button class="btn dk" onclick="mv(-1)">Back</button>`:""}<button class="btn" onclick="mv(1)">${P.step==3?"Submit order":"Continue"}</button></div>`);
+}
+function sv(){if(P.step==1){P.name=$("#nm").value.trim();P.phone=$("#pn").value.trim()}if(P.step==2){P.txid=$("#tx").value.trim();P.sender=$("#sd").value.trim()}}
+async function mv(d){
+ if(busy)return;sv();P.err="";
+ if(d<0){P.step--;return step()}
+ if(P.step==1&&(P.name.length<2||P.phone.replace(/\D/g,"").length<9))P.err="Enter your name and phone number";
+ if(P.step==2&&!P.file&&!P.txid)P.err="Upload the receipt or enter the transaction ID";
+ if(P.err)return step();
+ if(P.step<3){P.step++;return step()}
+ busy=true;
+ try{
+  const f=new FormData();Object.entries({lottery_id:D.l.id,numbers:JSON.stringify(D.nums),name:P.name,phone:P.phone,txid:P.txid,sender:P.sender}).forEach(([k,v])=>f.append(k,v));
+  if(P.file)f.append("receipt",P.file);
+  const r=await fetch(API+"/api/order",{method:"POST",headers:H(),body:f}),j=await r.json();
+  if(r.ok)openM(`<div class="em">✅<h2>Order #${j.id} received</h2>We will message you in Telegram when your payment is approved.<button class="btn wide" onclick="closeM();load()">Done</button></div>`);
+  else if(r.status==409){busy=false;P=null;D.tk=await taken(D.l.id);D.nums=D.nums.filter(n=>!D.tk[n]);detail();toast(j.error)}
+  else{P.err=j.error||"Something went wrong";await step()}
+ }catch(e){P.err="Network problem. Check My Tickets before sending again.";await step()}
+ busy=false;
+}
+async function load(){
+ try{
+  const l=await get("/lotteries");S.lots=Array.isArray(l)?l:[];store("lots",JSON.stringify(S.lots));draw();S.lots.forEach(x=>taken(x.id).catch(()=>{}));
+  if(TG&&TG.initData){S.me=await get("/me");if(S.view!="home")draw()}
+ }catch(e){if(!S.lots.length)$("#app").innerHTML=`<div class="em">No connection<button class="btn wide" onclick="load()">Try again</button></div>`}
+}
+try{S.lots=JSON.parse(store("lots"))||[]}catch(e){}
+draw();load();
+</script></body></html>
