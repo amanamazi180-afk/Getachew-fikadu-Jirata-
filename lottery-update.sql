@@ -1,3 +1,0 @@
-CREATE TABLE IF NOT EXISTS lt_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS lt_phones(tg_id INTEGER PRIMARY KEY, phone TEXT NOT NULL, created_at INTEGER NOT NULL);
-INSERT OR IGNORE INTO lt_settings(key,value) VALUES('subtitle','HYBRID');
